@@ -37,7 +37,7 @@ Set `OWRTPC_IMAGE` to change the resulting image tag and
 ## Scope and limitations
 
 The container runs the firmware's real userspace, LuCI, rpcd, UCI, nft and the
-OWRTPC scripts. It is useful for configuration, API, UI and policy-generation
+ProfileTime scripts. It is useful for configuration, API, UI and policy-generation
 tests. It does not emulate the MediaTek SoC, Wi-Fi radios, switch, hardware
 offloading, bootloader or flash layout. Final enforcement tests still require a
 router or a multi-network Linux integration setup.
@@ -45,7 +45,7 @@ router or a multi-network Linux integration setup.
 The derived image is deliberately local and is not pushed by these scripts.
 
 The smoke test has been verified against the supplied OpenWrt 25.12.5 AX3000T
-image. It exercises LuCI, rpcd login, the versioned OWRTPC mobile-capability
+image. It exercises LuCI, rpcd login, the versioned ProfileTime mobile-capability
 handshake, a temporary profile, quick blocking and the resulting nftables
 rules.
 
@@ -80,6 +80,6 @@ the test if functionality breaks. No hardware forwarding, Wi-Fi or physical
 router behavior is claimed by these tests.
 
 The development UI port is bound to `127.0.0.1`, since its test password is public.
-The overlay uses procd to manage OWRTPC, including reset stop/start. A full reset
+The overlay uses procd to manage ProfileTime, including reset stop/start. A full reset
 restores the shipped `wan`/`wan6` defaults; Docker has no netifd, so restore
 `monitored_device=eth0` in the test configuration before testing traffic again.

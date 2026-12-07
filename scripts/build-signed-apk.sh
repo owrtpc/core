@@ -19,12 +19,12 @@ trap 'rm -rf "$BUILD_WORK"' EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 git -C "$PROJECT_DIR" archive --format=tar --output="$BUILD_WORK/source.tar" \
-	"$SOURCE_COMMIT" owrtpc luci-app-owrtpc keys scripts/sdk-build.sh
+	"$SOURCE_COMMIT" profiletime luci-app-profiletime keys scripts/sdk-build.sh
 tar -xf "$BUILD_WORK/source.tar" -C "$BUILD_WORK"
 PUBLIC_KEY="$BUILD_WORK/keys/owrtpc-release.pem"
 
 packages=''
-for name in owrtpc luci-app-owrtpc; do
+for name in profiletime luci-app-profiletime; do
 	version=$(sed -n 's/^PKG_VERSION:=//p' "$BUILD_WORK/$name/Makefile")
 	release=$(sed -n 's/^PKG_RELEASE:=//p' "$BUILD_WORK/$name/Makefile")
 	case "$version" in ''|*[!a-zA-Z0-9._+~-]*) echo 'Invalid package version' >&2; exit 1 ;; esac
@@ -63,9 +63,9 @@ check_overwrite
 printf 'Building %s from pushed commit %s\n' "$packages" "$SOURCE_COMMIT"
 docker run --rm --platform linux/amd64 \
 	-v "$SDK_VOLUME:/build" \
-	-v "$BUILD_WORK/owrtpc:$SDK_DIR/package/owrtpc:ro" \
+	-v "$BUILD_WORK/profiletime:$SDK_DIR/package/profiletime:ro" \
 	-v "$BUILD_WORK/scripts/sdk-build.sh:/sdk-build.sh:ro" \
-	-v "$BUILD_WORK/luci-app-owrtpc:$SDK_DIR/package/luci-app-owrtpc:ro" \
+	-v "$BUILD_WORK/luci-app-profiletime:$SDK_DIR/package/luci-app-profiletime:ro" \
 	-v "$BUILD_WORK/output:/output" \
 	-v "$SIGNING_KEY:/signing/private-key.pem:ro" \
 	-v "$PUBLIC_KEY:/signing/owrtpc-release.pem:ro" \

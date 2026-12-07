@@ -6,7 +6,7 @@
    rpcd object for live status and quick actions.
 2. **rpcd plugin** exposes read-only status, validation, refresh and the
    explicit quick block action. Its backend-owned ACL limits access to authenticated clients granted the
-   OWRTPC permission, independently of LuCI. Device discovery is supplied by
+   ProfileTime permission, independently of LuCI. Device discovery is supplied by
    the standalone `rpcd-mod-luci` dependency.
 3. **owrtpcd** samples traffic periodically and asks `owrtpcctl` to reconcile
    policy.
@@ -16,7 +16,7 @@
 5. **firewall4 include** restores the dedicated table whenever firewall4 is
    reloaded.
 
-OWRTPC deliberately owns a separate nftables table. It does not edit generated
+ProfileTime deliberately owns a separate nftables table. It does not edit generated
 firewall4 chains and therefore does not depend on their internal names.
 
 See [API.md](API.md) for shared APIs and ACL ownership, and
@@ -53,7 +53,7 @@ blocking the duplicated MAC and reports a validation error.
 ## Accounting
 
 At every sample, the engine reads the byte counters accumulated by each device
-in the OWRTPC nftables table. Session detection runs only for enabled profiles
+in the ProfileTime nftables table. Session detection runs only for enabled profiles
 whose current Monday–Thursday or Friday–Sunday allowance is finite. A first interval reaching
 the profile threshold (or the global 128 KiB default) creates a candidate; a
 second event within five minutes confirms the session and accounts the pending

@@ -6,28 +6,28 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const root = path.resolve(__dirname, '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
-const core = read('owrtpc/Makefile');
-const ui = read('luci-app-owrtpc/Makefile');
+const core = read('profiletime/Makefile');
+const ui = read('luci-app-profiletime/Makefile');
 const packageVersion = core.match(/^PKG_VERSION:=(.+)$/m)[1];
 const packageRelease = core.match(/^PKG_RELEASE:=(\d+)$/m)[1];
 assert.match(core, /include \$\(INCLUDE_DIR\)\/package.mk/);
 for (const dep of ['rpcd', 'rpcd-mod-luci', 'firewall4', 'nftables-json', 'jshn', 'jsonfilter', 'uci', 'ubus'])
 	assert.ok(core.match(/^  DEPENDS:=(.*)$/m)[1].split(/\s+/).includes('+' + dep), dep);
 assert.doesNotMatch(core.match(/^  DEPENDS:=(.*)$/m)[1], /\+luci-/);
-assert.match(ui, /LUCI_DEPENDS:=\+luci-base \+owrtpc/);
-assert.match(core, /EXTRA_DEPENDS:=!luci-app-owrtpc \(<0.1.0_alpha1-r22\)/);
-assert.match(core, /define Package\/owrtpc\/preinst/);
+assert.match(ui, /LUCI_DEPENDS:=\+luci-base \+profiletime/);
+assert.match(core, /EXTRA_DEPENDS:=!owrtpc \(<0\.5\.0\), !luci-app-owrtpc \(<0\.5\.0\)/);
+assert.match(core, /define Package\/profiletime\/preinst/);
 assert.match(core, /\/etc\/config\/owrtpc\n\/etc\/owrtpc\/state\//);
 function files(dir) {
 	return fs.readdirSync(path.join(root, dir), { recursive: true })
 		.filter(f => fs.statSync(path.join(root, dir, f)).isFile()).sort();
 }
-assert.deepEqual(files('luci-app-owrtpc/root'), ['usr/share/luci/menu.d/luci-app-owrtpc.json']);
-const backendFiles = files('owrtpc/files');
+assert.deepEqual(files('luci-app-profiletime/root'), ['usr/share/luci/menu.d/luci-app-owrtpc.json']);
+const backendFiles = files('profiletime/files');
 assert.ok(backendFiles.includes('usr/libexec/rpcd/owrtpc'));
 assert.ok(backendFiles.includes('etc/init.d/owrtpc'));
 assert.ok(!backendFiles.some(f => f.includes('luci/') || f.includes('htdocs/')));
-const acl = JSON.parse(read('owrtpc/files/usr/share/rpcd/acl.d/owrtpc.json'));
+const acl = JSON.parse(read('profiletime/files/usr/share/rpcd/acl.d/owrtpc.json'));
 assert.deepEqual(acl.owrtpc.read, acl['luci-app-owrtpc'].read);
 assert.deepEqual(acl.owrtpc.write, acl['luci-app-owrtpc'].write);
 assert.deepEqual(acl.owrtpc.write.uci, ['owrtpc']);
@@ -42,11 +42,11 @@ assert.ok(!acl.owrtpc.read.ubus.owrtpc.includes('profile_delete'));
 assert.ok(acl.owrtpc.write.ubus.owrtpc.includes('profiles_reorder'));
 assert.ok(!acl.owrtpc.read.ubus.owrtpc.includes('profiles_reorder'));
 assert.ok(!acl.owrtpc.read.ubus.owrtpc.includes('reset'));
-const rpcPlugin = read('owrtpc/files/usr/libexec/rpcd/owrtpc');
+const rpcPlugin = read('profiletime/files/usr/libexec/rpcd/owrtpc');
 for (const value of [
 	"json_add_string api 'owrtpc-mobile'",
 	'json_add_int major 1',
-	'json_add_int minor 6',
+	'json_add_int minor 7',
 	"json_add_string '' 'profiles.read'",
 	"json_add_string '' 'profiles.write'",
 	"json_add_string '' 'quick-actions'",
@@ -62,10 +62,10 @@ assert.match(rpcPlugin, /json_add_array devices/);
 assert.match(rpcPlugin, /"\$OWRTPCCTL" diagnostics/);
 assert.equal(ui.match(/^PKG_VERSION:=(.+)$/m)[1], packageVersion);
 assert.equal(ui.match(/^PKG_RELEASE:=(\d+)$/m)[1], packageRelease);
-assert.ok(ui.includes(`LUCI_EXTRA_DEPENDS:=owrtpc (>=${packageVersion}-r${packageRelease})`));
-const profileView = read('luci-app-owrtpc/htdocs/luci-static/resources/view/owrtpc/profiles-v2.js');
+assert.ok(ui.includes(`LUCI_EXTRA_DEPENDS:=profiletime (>=${packageVersion}-r${packageRelease})`));
+const profileView = read('luci-app-profiletime/htdocs/luci-static/resources/view/owrtpc/profiles-v2.js');
 assert.match(profileView, /method: 'capabilities'/);
-assert.match(profileView, /OWRTPC core version %s/);
+assert.match(profileView, /ProfileTime core version %s/);
 for (const option of [
 	'mon_thu_daily_minutes', 'fri_sun_daily_minutes',
 	'sun_thu_bedtime_start', 'sun_thu_bedtime_end',
@@ -76,7 +76,7 @@ for (const legacyOption of [
 	'weekday_bedtime_start', 'weekday_bedtime_end',
 	'weekend_bedtime_start', 'weekend_bedtime_end'
 ]) assert.ok(!profileView.includes(`s.option(form.Value, '${legacyOption}'`), legacyOption);
-for (const [dir, prefix] of [['owrtpc/files', ''], ['scripts', ''], ['docker', '']]) {
+for (const [dir, prefix] of [['profiletime/files', ''], ['scripts', ''], ['docker', '']]) {
 	for (const file of files(dir)) {
 		const text = read(dir + '/' + file);
 		if (!text.startsWith('#!/bin/sh')) continue;

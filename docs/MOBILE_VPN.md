@@ -1,10 +1,10 @@
-# Use OWRTPC through an external VPN
+# Use ProfileTime through an external VPN
 
-OWRTPC connects to your router over HTTPS. At home, use its trusted local
+ProfileTime connects to your router over HTTPS. At home, use its trusted local
 network. Away from home, first establish a VPN that makes the same HTTPS
-service reachable, then open OWRTPC and connect normally.
+service reachable, then open ProfileTime and connect normally.
 
-VPN implementation and configuration are outside OWRTPC's scope. The app does
+VPN implementation and configuration are outside ProfileTime's scope. The app does
 not install a VPN, create keys, change router networking, sign in to a VPN
 provider or activate a tunnel. Your phone or network environment must supply
 that connection; a separate VPN client may be necessary. This guide does not
@@ -20,11 +20,11 @@ See [Tailscale connection types](https://tailscale.com/docs/reference/connection
 
 WireGuard is free software and needs no provider account. Tailscale's Personal
 plan is for non-commercial use; check current terms for your use case. These
-are external choices, not OWRTPC subscriptions. See
+are external choices, not ProfileTime subscriptions. See
 [WireGuard](https://www.wireguard.com/) and
 [Tailscale plans](https://tailscale.com/pricing).
 
-## WireGuard: prepare outside OWRTPC
+## WireGuard: prepare outside ProfileTime
 
 Ask the router administrator to complete these steps while local access to
 the router is available:
@@ -50,7 +50,7 @@ the router is available:
    to allow access to the router itself.
 
 > Only traffic needed to reach the router must use the VPN; sending all phone
-> Internet traffic through home is not an OWRTPC requirement. Network/firewall
+> Internet traffic through home is not an ProfileTime requirement. Network/firewall
 > values depend on your installation, so do not copy another router's addresses.
 
 ### Allow HTTPS to the router itself
@@ -64,7 +64,7 @@ This example uses VPN zone `wgserver`, phone tunnel address `10.1.0.2`, router
 LAN address `192.168.8.1`, and HTTPS ports `443` and `8443`. Replace the zone,
 addresses and ports with your actual configuration. On the verified Flint2,
 `443` serves the GL.iNet interface and `8443` serves uhttpd with `/ubus` for
-OWRTPC. Only permit the ports you need; other installations may use one port.
+ProfileTime. Only permit the ports you need; other installations may use one port.
 
 | LuCI field | Example value |
 | --- | --- |
@@ -118,7 +118,7 @@ nft list chain inet fw4 input_wgserver
 Substitute the actual VPN zone in the chain name. The HTTPS acceptance rule
 must appear before the final reject; finding it only in `forward_wgserver`
 indicates the wrong destination zone. With home Wi-Fi off and the VPN active,
-test `https://192.168.8.1:8443` in OWRTPC using the example above. HTTPS access
+test `https://192.168.8.1:8443` in ProfileTime using the example above. HTTPS access
 does not imply ping access: this rule does not permit ICMP.
 
 Leave public-WAN HTTPS administration disabled. In GL.iNet, **HTTPS Remote
@@ -126,44 +126,44 @@ Access** under administration/WAN settings is different from permission to
 reach the router through the VPN. Broad VPN-to-LAN access is not required for
 this limited router-management rule.
 
-## Tailscale: alternative outside OWRTPC
+## Tailscale: alternative outside ProfileTime
 
 1. Set up the external Tailscale software on the router or a trusted home
    gateway and on the phone. Authenticate them into the intended private
    network using the provider's setup instructions.
-2. To keep using the router's LAN address in OWRTPC, configure a subnet router
+2. To keep using the router's LAN address in ProfileTime, configure a subnet router
    to advertise the needed route, approve it, and restrict access to the router's
    HTTPS service. Route approval and access rules are separate requirements.
    Follow [the subnet-router guide](https://tailscale.com/docs/features/subnet-routers).
 3. If instead using the router's own Tailscale address, confirm that HTTPS
    listens on that address and is permitted by both access policies and the
-   router firewall. Tailscale login does not configure the OWRTPC HTTPS service.
+   router firewall. Tailscale login does not configure the ProfileTime HTTPS service.
 4. Connect the phone's external client and verify the selected HTTPS address
-   before opening OWRTPC. An exit node is not required for router management.
+   before opening ProfileTime. An exit node is not required for router management.
 
-## Connect in OWRTPC
+## Connect in ProfileTime
 
 Use the setup screen's router address field. For example, if your VPN routes
 the home router at `192.168.8.1` and its HTTPS port is `8443`, enter
 `https://192.168.8.1:8443`. Replace both values with your installation's values.
 The public/DDNS address used by the WireGuard client to establish its tunnel
-is not normally the private HTTPS address entered in OWRTPC.
+is not normally the private HTTPS address entered in ProfileTime.
 
 Prefer the same HTTPS host and port at home and remotely where your network
 allows it. Certificate pairing is scoped to that exact host and port. A
 different VPN address is a different pairing endpoint, even on the same router.
 Follow [certificate comparison and account setup](MOBILE_SETUP.md) before
 accepting an unknown certificate. A VPN does not bypass HTTPS checks, remove
-the need for the OWRTPC account, or justify accepting a changed fingerprint.
+the need for the ProfileTime account, or justify accepting a changed fingerprint.
 
 The app supports one saved router endpoint; it does not automatically switch
 between separate LAN and VPN addresses.
 
 ## If the connection fails
 
-| Symptom | What to check outside OWRTPC |
+| Symptom | What to check outside ProfileTime |
 | --- | --- |
-| VPN says connected but OWRTPC cannot reach the router | Route to the exact HTTPS IP, listener/port and VPN/router firewall permissions; tunnel status alone is insufficient |
+| VPN says connected but ProfileTime cannot reach the router | Route to the exact HTTPS IP, listener/port and VPN/router firewall permissions; tunnel status alone is insufficient |
 | HTTPS rule exists but the router is still unreachable | Check that its destination zone is **Device (input)**, not `lan`, and that Save & Apply installed it in the VPN input chain |
 | IP works but hostname fails | DNS resolution through the VPN |
 | Works on mobile data but fails on another Wi-Fi | Overlapping address ranges, route selection or that network's VPN restrictions |
@@ -172,7 +172,7 @@ between separate LAN and VPN addresses.
 | Login fails after network recovery | Router credentials, account ACLs and session renewal; VPN authentication is separate |
 
 If a write is interrupted, reconnect and refresh the router state before
-deciding whether another action is needed. OWRTPC must not replay an ambiguous
+deciding whether another action is needed. ProfileTime must not replay an ambiguous
 write automatically. Do not reset profiles to troubleshoot a network problem.
 
 ## Release verification

@@ -4,7 +4,7 @@ const fs = require('fs');
 const path = require('path');
 
 const source = fs.readFileSync(path.join(__dirname,
-	'../luci-app-owrtpc/htdocs/luci-static/resources/owrtpc/devices.js'), 'utf8');
+	'../luci-app-profiletime/htdocs/luci-static/resources/owrtpc/devices.js'), 'utf8');
 const devices = new Function('baseclass', source)({ extend: value => value });
 let passed = 0;
 

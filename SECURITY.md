@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-OWRTPC is early-stage software with a public v0.1.0 core release. Security fixes
+ProfileTime is early-stage software with a public v0.1.0 core release. Security fixes
 are developed on `main` and distributed in subsequent releases; there is no
 long-term support or backport commitment for older releases. Check the
 [release notes](https://github.com/owrtpc/core/releases) for available fixes.

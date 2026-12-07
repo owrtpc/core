@@ -5,7 +5,7 @@ PROJECT_DIR=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
 work=$(mktemp -d /tmp/owrtpc-state-security.XXXXXX)
 trap 'rm -rf "$work"' EXIT
 export OWRTPC_TEST_MODE=1 OWRTPC_FUNCTIONS_LIB="$PROJECT_DIR/tests/functions.stub.sh"
-. "$PROJECT_DIR/owrtpc/files/usr/sbin/owrtpcctl"
+. "$PROJECT_DIR/profiletime/files/usr/sbin/owrtpcctl"
 STATE_DIR="$work/state"
 PERSIST_DIR="$work/persist"
 mkdir "$work/victim"

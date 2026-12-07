@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const source = fs.readFileSync(path.join(__dirname,
-	'../luci-app-owrtpc/htdocs/luci-static/resources/view/owrtpc/profiles-v2.js'), 'utf8');
+	'../luci-app-profiletime/htdocs/luci-static/resources/view/owrtpc/profiles-v2.js'), 'utf8');
 const payload = '<img src=x onerror="globalThis.owrtpcInjected=true">';
 String.prototype.format = function(...values) {
 	let i = 0;
@@ -70,7 +70,7 @@ const api = new Function('view', 'form', 'uci', 'rpc', 'ui', 'devices', 'L', 'E'
 	await new Promise(resolve => setImmediate(resolve));
 	api.page.handleFullReset();
 	const confirmation = modal.find(node => node.tag === 'input');
-	confirmation.value = 'RESET OWRTPC';
+	confirmation.value = 'RESET ProfileTime';
 	confirmation.input();
 	const actions = modal.find(node => node.tag === 'div').children;
 	await actions[2].click();

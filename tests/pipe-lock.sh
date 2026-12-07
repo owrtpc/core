@@ -2,11 +2,11 @@
 # SPDX-License-Identifier: Apache-2.0
 set -eu
 PROJECT_DIR=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
-CTL_SOURCE=${OWRTPC_TEST_CTL_SOURCE:-$PROJECT_DIR/owrtpc/files/usr/sbin/owrtpcctl}
+CTL_SOURCE=${OWRTPC_TEST_CTL_SOURCE:-$PROJECT_DIR/profiletime/files/usr/sbin/owrtpcctl}
 work=$(mktemp -d /tmp/owrtpc-pipe-lock.XXXXXX)
 trap 'rm -rf "$work"' EXIT
 # Run the actual CLI with isolated OpenWrt dependencies and a large response.
-sed "s|^\. /usr/share/owrtpc/lock.sh$|. $PROJECT_DIR/owrtpc/files/usr/share/owrtpc/lock.sh|" \
+sed "s|^\. /usr/share/owrtpc/lock.sh$|. $PROJECT_DIR/profiletime/files/usr/share/owrtpc/lock.sh|" \
     "$CTL_SOURCE" > "$work/ctl"
 cat > "$work/functions.sh" <<'EOF'
 config_load() { :; }

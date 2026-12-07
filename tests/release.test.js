@@ -69,10 +69,10 @@ try {
 	git(repo, 'init', '-q', '-b', 'main');
 	identity(repo);
 	write('.gitignore', 'dist/\ntmp/\n*.ignored\n');
-	write('luci-app-owrtpc/Makefile', 'PKG_VERSION:=0.1.0_alpha1\nPKG_RELEASE:=1\n');
-	write('luci-app-owrtpc/payload', 'initial payload\n');
-	write('owrtpc/Makefile', 'PKG_VERSION:=0.1.0_alpha1\nPKG_RELEASE:=1\n');
-	write('owrtpc/payload', 'backend payload\n');
+	write('luci-app-profiletime/Makefile', 'PKG_VERSION:=0.1.0_alpha1\nPKG_RELEASE:=1\n');
+	write('luci-app-profiletime/payload', 'initial payload\n');
+	write('profiletime/Makefile', 'PKG_VERSION:=0.1.0_alpha1\nPKG_RELEASE:=1\n');
+	write('profiletime/payload', 'backend payload\n');
 	write('scripts/sdk-build.sh', 'exit 0\n');
 	write('scripts/check-ci.py', '# network query mocked by test python3\n');
 	write('keys/owrtpc-release.pem', 'public key fixture\n');
@@ -87,11 +87,11 @@ try {
 	git(repo, 'push', '-q', '-u', 'origin', 'main');
 	allowed();
 
-	write('luci-app-owrtpc/payload', 'next payload\n');
+	write('luci-app-profiletime/payload', 'next payload\n');
 	blocked(check(), /uncommitted changes/);
 	// The builder must reject this before Docker or signing-key access.
 	blocked(build(), /uncommitted changes/);
-	git(repo, 'add', 'luci-app-owrtpc/payload');
+	git(repo, 'add', 'luci-app-profiletime/payload');
 	blocked(check(), /uncommitted changes/);
 	commit(repo, 'unpushed fixture');
 	blocked(check(), /HEAD differs from origin\/main/);
@@ -101,7 +101,7 @@ try {
 	write('untracked', 'not committed');
 	blocked(check(), /uncommitted changes/);
 	fs.unlinkSync(path.join(repo, 'untracked'));
-	write('luci-app-owrtpc/local.ignored', 'must not be packaged');
+	write('luci-app-profiletime/local.ignored', 'must not be packaged');
 	allowed();
 
 	git(repo, 'checkout', '-qb', 'review');
@@ -145,8 +145,8 @@ try {
 		'  if [ "$1" = -v ]; then',
 		'    case "$2" in',
 		'      *:/output) output="@{2%:/output}" ;;',
-		'      *:/build/*/package/owrtpc:ro) backend="@{2%%:/build/*}" ;;',
-		'      *:/build/*/package/luci-app-owrtpc:ro) source="@{2%%:/build/*}" ;;',
+		'      *:/build/*/package/profiletime:ro) backend="@{2%%:/build/*}" ;;',
+		'      *:/build/*/package/luci-app-profiletime:ro) source="@{2%%:/build/*}" ;;',
 		'    esac',
 		'    shift',
 		'  fi',
@@ -154,16 +154,16 @@ try {
 		'done',
 		'[ ! -e "$source/local.ignored" ]',
 		'if [ "@{FAIL_SECOND:-0}" = 1 ]; then',
-		'  cp "$backend/payload" "$output/owrtpc-0.1.0_alpha1-r1.apk"',
+		'  cp "$backend/payload" "$output/profiletime-0.1.0_alpha1-r1.apk"',
 		'  exit 3',
 		'fi',
-		'printf "changed during build\\n" > "$FIXTURE_REPO/luci-app-owrtpc/payload"',
-		'cp "$source/payload" "$output/luci-app-owrtpc-0.1.0_alpha1-r1.apk"',
-		'cp "$backend/payload" "$output/owrtpc-0.1.0_alpha1-r1.apk"',
+		'printf "changed during build\\n" > "$FIXTURE_REPO/luci-app-profiletime/payload"',
+		'cp "$source/payload" "$output/luci-app-profiletime-0.1.0_alpha1-r1.apk"',
+		'cp "$backend/payload" "$output/profiletime-0.1.0_alpha1-r1.apk"',
 		''
 	].join('\n').replace(/@\{/g, '$' + '{'), { mode: 0o755 });
 
-	const filename = 'luci-app-owrtpc-0.1.0_alpha1-r1.apk';
+	const filename = 'luci-app-profiletime-0.1.0_alpha1-r1.apk';
 	const dist = path.join(repo, 'dist');
 	fs.mkdirSync(dist);
 	const lock = path.join(dist, '.release.lock');
@@ -184,7 +184,7 @@ try {
 	const sourceCommit = git(repo, 'rev-parse', 'HEAD');
 	const result = build();
 	assert.equal(result.status, 0, result.stderr);
-	const backendName = 'owrtpc-0.1.0_alpha1-r1.apk';
+	const backendName = 'profiletime-0.1.0_alpha1-r1.apk';
 	assert.equal(fs.readFileSync(path.join(dist, backendName), 'utf8'), 'backend payload\n');
 	assert.ok(fs.existsSync(path.join(dist, backendName + '.buildinfo')));
 	assert.ok(fs.existsSync(path.join(dist, backendName + '.sha256')));
@@ -200,7 +200,7 @@ try {
 	passed++;
 
 	// Restore only the fixture content deliberately changed by the mock build.
-	write('luci-app-owrtpc/payload', 'next payload\n');
+	write('luci-app-profiletime/payload', 'next payload\n');
 	blocked(build(), /already exists; bump PKG_RELEASE/);
 	assert.equal(fs.readFileSync(path.join(dist, filename), 'utf8'), 'next payload\n');
 	fs.unlinkSync(path.join(dist, filename));

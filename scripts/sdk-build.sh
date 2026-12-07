@@ -26,18 +26,18 @@ if [ "$full_build" -eq 1 ]; then
 	sed -i '/^# CONFIG_LUCI_JSMIN is not set/d' .config
 	printf 'CONFIG_LUCI_JSMIN=y\n' >> .config
 fi
-for package in owrtpc luci-app-owrtpc; do
+for package in profiletime luci-app-profiletime; do
 	grep -q "^CONFIG_PACKAGE_$package=m$" .config ||
 		printf 'CONFIG_PACKAGE_%s=m\n' "$package" >> .config
 done
 make defconfig
-make package/owrtpc/clean package/luci-app-owrtpc/clean
+make package/profiletime/clean package/luci-app-profiletime/clean
 # These packages contain only shell/JS/data (no native objects or translations
 # to compile). NO_DEPS avoids rebuilding firmware dependencies in a packaging
 # SDK; it does not remove DEPENDS from metadata. The package lifecycle tests
 # install the results with dependency checking enabled on real OpenWrt.
 if [ "$full_build" -eq 1 ]; then
-	make package/owrtpc/compile package/luci-app-owrtpc/compile V=s -j1
+	make package/profiletime/compile package/luci-app-profiletime/compile V=s -j1
 else
-	make package/owrtpc/compile package/luci-app-owrtpc/compile NO_DEPS=1 V=s -j1
+	make package/profiletime/compile package/luci-app-profiletime/compile NO_DEPS=1 V=s -j1
 fi

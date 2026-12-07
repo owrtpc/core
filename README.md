@@ -1,10 +1,15 @@
-# OWRT Parental Control (OWRTPC)
+# ProfileTime for OpenWrt
 
-OWRTPC is an independent, open-source parental-control application for OpenWrt
+The release packages are `profiletime` and `luci-app-profiletime`.
+Use the [one-time package migration](docs/INSTALL.md#one-time-migration-from-the-split-owrtpc-packages)
+when upgrading from OWRTPC. ProfileTime retains the existing UCI configuration,
+stored usage, LuCI route and ubus interfaces.
+
+ProfileTime is an independent, open-source parental-control application for OpenWrt
 25.12 and newer. Its standalone backend uses UCI, rpcd and nftables/firewall4; an optional
 LuCI package supplies the web interface.
 
-The project is maintained under the [OWRTPC organization](https://github.com/owrtpc).
+The project is maintained under the [owrtpc GitHub organization](https://github.com/owrtpc).
 The canonical repository is
 [owrtpc/core](https://github.com/owrtpc/core).
 
@@ -20,7 +25,7 @@ The first milestone supports:
 - replacement-based same-day extra time: +1h or +4h sets that much time
   available from the action, without shortening the unused base allowance;
 - native LuCI notifications for quick-action results;
-- full OWRTPC data reset with explicit confirmation, without reinstalling packages;
+- full ProfileTime data reset with explicit confirmation, without reinstalling packages;
 - lightweight usage accounting with periodic, configurable flash checkpoints.
 
 ## Daily allowance semantics
@@ -59,8 +64,8 @@ later group. An overnight window continues with that same group after midnight.
 
 ## Repository layout
 
-`owrtpc/` contains the standalone router backend package (`Makefile`, `files/`).
-`luci-app-owrtpc/` contains the optional LuCI package (`Makefile`, `htdocs/`,
+`profiletime/` contains the standalone router backend package (`Makefile`, `files/`).
+`luci-app-profiletime/` contains the optional LuCI package (`Makefile`, `htdocs/`,
 `root/`, `po/`). Tests, documentation and build tools are shared in this repository.
 The sibling `owrtpc/mobile` repository contains the Docker-first Flutter app;
 there is no separate LuCI repository.
@@ -72,7 +77,7 @@ userspace extracted from a sysupgrade image for UI, API and backend smoke tests.
 
 ## Installation
 
-Install `owrtpc` first, then optionally `luci-app-owrtpc`. The interface depends
+Install `profiletime` first, then optionally `luci-app-profiletime`. The interface depends
 on the backend; the backend runs without LuCI. Follow [installation and manual
 LuCI upload instructions](docs/INSTALL.md). Existing monolithic installations
 require the documented backup/checkpoint migration before uploading r22 or newer.
@@ -91,10 +96,14 @@ details.
 
 ## Mobile app
 
-The cross-platform companion has implemented M3 functionality. Its separate repository includes
+The [Android and iOS companion app](https://profiletime.oddanvil.studio) has
+implemented M3 functionality. Its separate repository includes
 English/Italian localization, HTTPS certificate pairing, remembered credentials,
 live profiles, quick actions and transactional profile creation, editing and
-deletion and ordering. Android/iOS device acceptance and public app distribution remain open.
+deletion and ordering. Follow the [connection guide](docs/MOBILE_SETUP.md) for
+router HTTPS setup and pairing, and the [external VPN guide](docs/MOBILE_VPN.md)
+for access outside home. Remaining physical-device release checks and public
+app distribution are tracked in the roadmap.
 See [the public release roadmap](docs/ROADMAP.md) for tracked work and
 [the mobile design](docs/MOBILE_APP.md) for the V1 scope, security boundary,
 interaction model and delivery roadmap.
@@ -109,9 +118,11 @@ security issues according to [SECURITY.md](SECURITY.md), not in a public issue.
 
 Licensed under the [Apache License 2.0](LICENSE).
 
-OpenWrt and LuCI are separate projects. OWRTPC is not affiliated with or
+OpenWrt and LuCI are separate projects. ProfileTime is not affiliated with or
 endorsed by the OpenWrt project.
 
 OpenWrt is a registered trademark owned by Software Freedom Conservancy (SFC).
 See [OpenWrt](https://openwrt.org) and its [trademark policy](https://openwrt.org/trademark).
-The OWRTPC name remains subject to the [pre-promotion naming review](docs/RELEASE_REVIEW.md#naming-and-trademark-gate).
+ProfileTime is the product name. “For **OpenWrt**” describes router compatibility.
+
+See the [ProfileTime website](https://profiletime.oddanvil.studio).

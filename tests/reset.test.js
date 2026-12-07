@@ -4,8 +4,13 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const source = fs.readFileSync(path.join(__dirname,
-	'../luci-app-owrtpc/htdocs/luci-static/resources/view/owrtpc/profiles-v2.js'), 'utf8');
+	'../luci-app-profiletime/htdocs/luci-static/resources/view/owrtpc/profiles-v2.js'), 'utf8');
 String.prototype.format = function(value) { return this.replace('%s', value); };
+
+function descendants(node) {
+	return [node, ...(Array.isArray(node.children) ? node.children : [])
+		.filter(child => child && typeof child === 'object').flatMap(descendants)];
+}
 
 function harness({ writable = true, changes = {}, response = { success: true }, reject = false } = {}) {
 	const state = { calls: [], notifications: [], reloads: 0, modal: null, hidden: 0 };
@@ -52,10 +57,12 @@ function harness({ writable = true, changes = {}, response = { success: true }, 
 	for (const access of [true, false, null]) {
 		const rendered = await denied.page.render([{}, {}, { profiles: [] }, {}, {}, null, access,
 			{ backend_version: '0.1.0-r1' }]);
-		const button = rendered.children[1].children[2];
+		const nodes = descendants(rendered);
+		const button = nodes.find(node => node.tag === 'button' && node.children === 'Reset all ProfileTime data');
 		assert.equal(button.disabled, access === true ? null : true,
 			'HTML disabled attribute is omitted only with an explicit RPC grant');
-		assert.deepEqual(rendered.children[2].children[0].children, ['OWRTPC core version 0.1.0-r1']);
+		assert.ok(nodes.some(node => node.tag === 'p' &&
+			JSON.stringify(node.children) === JSON.stringify(['ProfileTime core version 0.1.0-r1'])));
 	}
 	const cancel = harness();
 	assert.equal(cancel.confirm.disabled, true);
@@ -67,7 +74,7 @@ function harness({ writable = true, changes = {}, response = { success: true }, 
 	assert.equal(ok.confirm.disabled, true);
 	await ok.confirm.click();
 	assert.equal(ok.calls.length, 0, 'partial confirmation cannot reset');
-	ok.type('RESET OWRTPC');
+	ok.type('RESET ProfileTime');
 	assert.equal(ok.confirm.disabled, false);
 	const pending = ok.confirm.click();
 	assert.equal(ok.cancel.disabled, true, 'cannot cancel an operation already sent');
@@ -83,14 +90,14 @@ function harness({ writable = true, changes = {}, response = { success: true }, 
 		{ reject: true }
 	]) {
 		const failed = harness(options);
-		failed.type('RESET OWRTPC');
+		failed.type('RESET ProfileTime');
 		await failed.confirm.click();
 		assert.equal(failed.reloads, 0, 'failure is not reported as success');
 		assert.equal(failed.notifications[0].level, 'error');
 		if (options.changes) assert.equal(failed.calls.length, 0, 'staged edits prevent reset');
 	}
 	const unrelated = harness({ changes: { network: [['set', 'lan', 'mtu', '1400']] } });
-	unrelated.type('RESET OWRTPC');
+	unrelated.type('RESET ProfileTime');
 	await unrelated.confirm.click();
 	assert.equal(unrelated.calls.length, 1, 'unrelated staged config is neither applied nor discarded');
 	console.log('ok - reset confirmation, cancel, permissions, double click, pending edits and RPC errors');

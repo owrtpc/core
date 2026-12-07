@@ -35,5 +35,5 @@ fi
 cp -p "$backup/config" /etc/config/owrtpc
 cmp "$backup/config" /etc/config/owrtpc
 echo "Monolith removed; configuration and state retained. Backup: $backup"
-echo 'Install owrtpc first, then luci-app-owrtpc from the same release.'
-echo 'Accounting is stopped until owrtpc is installed. Do not reboot in between.'
+echo 'Install profiletime first, then luci-app-profiletime from the same release.'
+echo 'Accounting is stopped until profiletime is installed. Do not reboot in between.'

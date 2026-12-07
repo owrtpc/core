@@ -57,8 +57,8 @@ response is:
 {
   "api": "owrtpc-mobile",
   "major": 1,
-  "minor": 6,
-  "backend_version": "0.4.0-r3",
+  "minor": 7,
+  "backend_version": "development",
   "features": [
     "profiles.read",
     "profiles.write",
@@ -70,7 +70,8 @@ response is:
     "profile-edit-transaction",
     "profile-create-transaction",
     "profile-delete-transaction",
-    "profile-order-transaction"
+    "profile-order-transaction",
+    "profile-downtime-toggle"
   ],
   "router_date": "2026-08-28",
   "router_timezone": "Europe/Rome"
@@ -102,7 +103,7 @@ reconstructed by summing device counters.
 
 Contract 1.3 adds the optional `profile-edit-transaction` feature. The
 read-only `owrtpc.edit_snapshot` method returns one configuration revision and
-the complete normalized profile configuration read while holding the OWRTPC
+the complete normalized profile configuration read while holding the ProfileTime
 action lock. `owrtpc.profile_apply` updates one existing profile only when its
 `expected_revision` still matches. A stale draft returns
 `{"success":false,"code":"conflicting_edit",...}` without changing UCI.
@@ -130,7 +131,7 @@ Contract 1.5 adds `profile-delete-transaction`. `owrtpc.profile_delete` accepts
 only `section` and the `expected_revision` retained from `edit_snapshot`. Clients
 must ask for confirmation using that snapshot before submitting. The write ACL
 is required. Missing/non-profile sections are rejected, as are stale revisions
-and pending default UCI changes. Deletion shares the OWRTPC action lock and uses
+and pending default UCI changes. Deletion shares the ProfileTime action lock and uses
 an isolated UCI staging directory, validates the result and refreshes policy.
 
 Success returns `success`, `section` and the new `revision`. The removed
@@ -142,7 +143,7 @@ and policy were restored; `outcome_unknown` means restoration or final state
 cleanup could not be confirmed. Clients verify absence in both the new snapshot
 and live status, including an empty list after deleting the last profile. They
 must never automatically retry a deletion, including after session expiry.
-The action lock serializes OWRTPC operations; arbitrary external UCI writers
+The action lock serializes ProfileTime operations; arbitrary external UCI writers
 that ignore this lock are outside its atomicity guarantee.
 
 Contract 1.6 adds `profile-order-transaction`. The write-only
@@ -179,29 +180,29 @@ coercion remain unchanged.
 ## Full reset (r23+)
 
 `ubus call owrtpc reset '{"confirmation":"RESET OWRTPC"}'` is destructive and
-requires an authenticated client's OWRTPC write grant through the HTTP bridge.
+requires an authenticated client's ProfileTime write grant through the HTTP bridge.
 The root-only equivalent is `owrtpcctl reset --confirm`. Local root ubus calls
 are privileged; they do not model remote ACL enforcement. A missing or different
 confirmation is rejected without side effects. No paths or shell arguments are
 accepted from a client.
 
 Success is `{"success":true}` only after restoring defaults, initializing the
-empty OWRTPC policy and starting the service. Failures return
+empty ProfileTime policy and starting the service. Failures return
 `{"success":false,"error":"..."}`; a failure can occur after data deletion, so
 clients must not claim the old state is intact or automatically retry after a
 transport error. Check status first. No reinstall or router reboot is required.
 
 Reset serializes with quick actions, stops the daemon and waits for its final
 checkpoint, then obtains the engine lock outside the erased state directories.
-It removes runtime and persistent OWRTPC state, replaces `/etc/config/owrtpc`
+It removes runtime and persistent ProfileTime state, replaces `/etc/config/owrtpc`
 with the defaults shipped in the same backend APK and removes its APK config
 sidecars. It reinitializes only `table inet owrtpc`, then enables/starts the
 service. The initial settings are enabled with no profiles: no devices are
 blocked until profiles are created. No accounting or policy algorithm changes.
 
-Before resetting, finish/discard staged OWRTPC changes in **all** LuCI/API
+Before resetting, finish/discard staged ProfileTime changes in **all** LuCI/API
 sessions, wait for apply/rollback confirmation and close other editing tabs.
-The backend refuses existing CLI/rpcd OWRTPC deltas or OWRTPC rollback
+The backend refuses existing CLI/rpcd ProfileTime deltas or ProfileTime rollback
 snapshots; it never applies, discards or confirms unrelated UCI changes.
 Concurrent direct root UCI edits or firmware/package upgrades are outside this
 operation's locking: do not perform them during reset. Browser-local unsaved
@@ -209,7 +210,7 @@ edits are discarded on the successful page reload.
 
 Network/Wi-Fi/firewall UCI, DHCP leases/names, vendor aliases, passwords, keys,
 installed packages, existing backups and shared system logs are untouched.
-Discovered devices may still appear in the picker; only their OWRTPC profile
+Discovered devices may still appear in the picker; only their ProfileTime profile
 assignments and usage are erased. This is not secure erasure of flash media or
 a router factory reset. If a broken config prevents LuCI from loading, use the
 CLI after making a backup. A failure during preflight leaves data unchanged;
@@ -220,7 +221,7 @@ after destructive work begins the error must be investigated before recovery.
 Local CLI/ubus calls are available with backend alone. HTTP JSON-RPC requires a
 separately configured bridge such as `uhttpd-mod-ubus`, with authentication,
 network restrictions and appropriate TLS. An existing LuCI installation
-normally already has that bridge. OWRTPC does not install or expose it just to
+normally already has that bridge. ProfileTime does not install or expose it just to
 prepare for mobile, and does not configure remote connectivity. The mobile app
 must complete its secure credential and certificate-pairing spike before live
 authentication is considered production-ready.
@@ -230,7 +231,9 @@ authentication is considered production-ready.
 The per-profile UCI flag `downtime_enabled=0` ignores scheduled pauses while
 retaining their stored hours. Missing flags retain the previous behavior. Daily
 allowance and manual blocks still apply. Edit snapshots expose the boolean
-`downtime_enabled` alongside the stored schedule; existing profile-write requests
-preserve this flag. The switch is currently provided by LuCI, not the mobile
-editor. Empty windows have no effect unless older fallback schedule options are
-present. Use the explicit switch for an unambiguous disable operation.
+`downtime_enabled` alongside the stored schedule. Contract 1.7 advertises
+`profile-downtime-toggle`: `profile_apply` and `profile_create` accept an optional
+boolean `downtime_enabled` in the same transaction as the schedule and budget.
+Omitting the field preserves an existing flag, or the legacy default for new
+profiles. Clients must check the feature before sending the field. Empty windows
+have no effect unless older fallback schedule options are present.

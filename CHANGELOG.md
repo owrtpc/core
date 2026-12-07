@@ -6,6 +6,20 @@ project intends to follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-07
+
+### Added
+
+- Allow capable mobile clients to save the scheduled down-time switch in the
+  profile transaction while retaining stored hours and daily allowances.
+
+### Changed
+
+- Rename the router packages to `profiletime` and `luci-app-profiletime`.
+  Preserve profiles, stored usage, configuration paths and RPC interfaces
+  through the documented one-time package migration.
+- Link the LuCI companion-app section to the ProfileTime website.
+
 ## [0.4.0-r9] - 2026-10-23
 
 ### Added

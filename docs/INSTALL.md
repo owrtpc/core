@@ -1,23 +1,18 @@
 # Installation and migration (OpenWrt 25.12+)
 
-OWRTPC has two packages from r22 onward:
+ProfileTime is distributed in two packages:
 
 | Package | Contents | Required by |
 | --- | --- | --- |
-| `owrtpc` | Service, policy engine, CLI, UCI, firewall integration, RPC APIs and shared ACLs | All installations |
-| `luci-app-owrtpc` | LuCI JavaScript, menu and translation sources | Optional web interface |
+| `profiletime` | Service, policy engine, CLI, UCI, firewall integration, RPC APIs and shared ACLs | All installations |
+| `luci-app-profiletime` | LuCI JavaScript, menu and translation sources | Optional web interface |
 
-Install `owrtpc` first and `luci-app-owrtpc` second. The current packages use
-version `0.1.0-r1` in the public v0.1.0 release; this UI requires backend
-0.1.0-r1 or newer. The commands below intentionally name those published files.
-For later releases use the filenames, matching backend/UI pair and instructions
-from the same [GitHub release](https://github.com/owrtpc/core/releases).
-Later source versions or local `dist/` files do not imply public availability.
-The backend
-has no dependency on `luci-base` or any web UI. `rpcd-mod-luci` is a standalone
-RPC module, required for DHCP leases and host hints despite its name.
+Download the matching signed backend and LuCI packages from the same
+[GitHub release](https://github.com/owrtpc/core/releases). The backend works
+without a web interface. Its `rpcd-mod-luci` dependency provides DHCP leases
+and host hints independently of the LuCI interface.
 
-No OWRTPC feed is configured or published. Package files must be supplied
+No ProfileTime feed is configured or published. Package files must be supplied
 locally. OpenWrt's configured feeds must provide their dependencies. Do not use
 `--force-overwrite`, `--force-broken-world`, `--no-scripts` or forced removal.
 
@@ -25,15 +20,15 @@ locally. OpenWrt's configured feeds must provide their dependencies. Do not use
 
 Save a router configuration backup and keep the previous APK for recovery.
 Verify each APK's `.sha256` against the supplied file on your computer. Keep
-its `.buildinfo` alongside it. Trust the existing OWRTPC release public key
+its `.buildinfo` alongside it. Trust the existing ProfileTime release public key
 once on the router (never copy the private signing key):
 
 ```sh
 cp /tmp/owrtpc-release.pem /etc/apk/keys/owrtpc-release.pem
 chmod 0644 /etc/apk/keys/owrtpc-release.pem
 apk update
-apk verify /tmp/owrtpc-0.1.0-r1.apk
-apk verify /tmp/luci-app-owrtpc-0.1.0-r1.apk
+apk verify /tmp/profiletime-0.5.0-r1.apk
+apk verify /tmp/luci-app-profiletime-0.5.0-r1.apk
 ```
 
 The public key is `keys/owrtpc-release.pem` in `owrtpc/core`. The split does not
@@ -44,9 +39,9 @@ or distributed as releases.
 ## Clean installation
 
 ```sh
-apk add /tmp/owrtpc-0.1.0-r1.apk
+apk add /tmp/profiletime-0.5.0-r1.apk
 # Optional:
-apk add /tmp/luci-app-owrtpc-0.1.0-r1.apk
+apk add /tmp/luci-app-profiletime-0.5.0-r1.apk
 ```
 
 For a backend-only installation, stop after the first command. Local CLI and
@@ -55,19 +50,50 @@ configure remote access. See [API.md](API.md) for the transport boundary.
 For the companion app, follow [HTTPS pairing and restricted account setup](MOBILE_SETUP.md),
 including flow-offloading requirements and the core/mobile compatibility table.
 
-### Manual upload from LuCI
+### Manual upload for a clean installation
 
 After trusting the release public key, open **System > Software** (called
 **Package Manager** on some LuCI versions), select **Upload Package**, and
-upload `owrtpc-0.1.0-r1.apk`. Wait for successful installation and
+upload `profiletime-0.5.0-r1.apk`. Wait for successful installation and
 resolution of its dependencies. Then upload
-`luci-app-owrtpc-0.1.0-r1.apk` in a second operation. Refresh LuCI and
-open **Services > Parental Control**.
+`luci-app-profiletime-0.5.0-r1.apk` in a second operation. Refresh LuCI and
+open **Services > ProfileTime**.
 
 Uploading the UI alone does not provide the local backend APK: it cannot be
 resolved from official feeds. Install the backend first. On an offline router,
 collect all missing OpenWrt dependency APKs for the same firmware/architecture
 before starting; otherwise stop. Do not override a dependency or signature error.
+
+## One-time migration from the split OWRTPC packages
+
+The old package pair is `owrtpc` and `luci-app-owrtpc`. The ProfileTime
+packages install the same service and data paths. Use SSH and replace the old
+pair in one APK transaction. A normal LuCI upload is for clean installs only.
+For versions where the old LuCI package also contained the backend, use the
+monolith procedure below instead.
+
+1. Keep the existing signed APKs for recovery, verify the new signed APKs as
+   shown above, and finish any pending LuCI edits. Schedule a short
+   maintenance window away from the daily reset.
+2. Save `/etc/config/owrtpc` and the persistent usage state under
+   `/etc/owrtpc/state/` after running `owrtpcctl checkpoint`. Keep that backup
+   private. The transaction restarts accounting.
+3. Check and run the transaction:
+
+   ```sh
+   apk --simulate add '!owrtpc' '!luci-app-owrtpc' \
+     /tmp/profiletime-0.5.0-r1.apk /tmp/luci-app-profiletime-0.5.0-r1.apk
+   apk add '!owrtpc' '!luci-app-owrtpc' \
+     /tmp/profiletime-0.5.0-r1.apk /tmp/luci-app-profiletime-0.5.0-r1.apk
+   ```
+
+   For a backend-only installation, omit the `luci-app-profiletime` APK from
+   both commands. The explicit exclusions replace the corresponding legacy
+   package selections in APK world; the new package needs the old package's
+   files to be relinquished. Do not force the transaction if simulation fails.
+4. Verify the installations, current profiles and usage with the checks below.
+   Reload LuCI and open **Services > ProfileTime**. The LuCI route and API
+   remain compatible with existing bookmarks and clients.
 
 ## One-time migration from the monolith (r1-r21)
 
@@ -97,8 +123,8 @@ Neither guard is a substitute for this procedure or a transaction rollback.
    under a private `/root/owrtpc-migration.XXXXXX` directory. It then removes
    the old package with APK and restores the exact configuration. Record and
    copy that backup off the router. It is not automatically deleted.
-4. Install `owrtpc`, then optionally `luci-app-owrtpc`, using the commands above
-   or the two manual LuCI uploads. Removing the OWRTPC monolith does not remove
+4. Install `profiletime`, then optionally `luci-app-profiletime`, using the commands above
+   or the two manual LuCI uploads. Removing the old monolith does not remove
    LuCI itself. Accounting is stopped during this interval. Existing nftables
    rules may remain, but enforcement updates are not guaranteed during
    maintenance; do not treat that interval as continuous protection.
@@ -107,7 +133,7 @@ Neither guard is a substitute for this procedure or a transaction rollback.
    configuration remains active; do not overwrite it with the defaults.
 
 This transfers file ownership by removing the old owner before adding the new
-one, with no forced overwrites or edits to the APK database. Runtime/persistent
+one. Runtime/persistent
 paths and profile identifiers do not change. The previous default-threshold
 migration remains unchanged. Upgrades from older releases may still apply that
 existing migration; custom thresholds remain preserved.
@@ -115,7 +141,7 @@ existing migration; custom thresholds remain preserved.
 The real signed r20 APK has been used for local migration testing. The r1-r21
 ownership layout is covered by the helper, but each historical binary has not
 been individually verified. A firmware with additional vendor modifications
-still needs its own validation; no Flint2 operation is part of this work.
+still needs its own validation.
 
 ### If migration stops
 
@@ -125,19 +151,19 @@ the saved monolithic APK to restore the previous version. If the split is partly
 installed, remove its UI first, then its backend before reinstalling the old APK.
 Restore `backup/config` to `/etc/config/owrtpc`; `owrtpc.tar` and `state.tar`
 contain the contents of `/tmp/owrtpc` and `/etc/owrtpc/state` respectively. Stop
-OWRTPC before restoring state, preserve the backup, and restart after recovery.
+ProfileTime before restoring state, preserve the backup, and restart after recovery.
 The engine intentionally discards usage/bonus belonging to a previous local day.
 
-## Reset OWRTPC without reinstalling (r23+)
+## Reset ProfileTime without reinstalling
 
-On **Services > Parental Control**, the **Reset OWRTPC** section contains a red
-**Reset all OWRTPC data** button (standard LuCI `cbi-button-negative` styling).
+On **Services > ProfileTime**, the **Reset ProfileTime** section contains a red
+**Reset all ProfileTime data** button (standard LuCI `cbi-button-negative` styling).
 The standard LuCI modal describes the consequences, offers Cancel and requires
-typing `RESET OWRTPC` before enabling confirmation. A read-only account cannot
-use the action. Save/apply or discard pending OWRTPC changes in all sessions
+typing `RESET ProfileTime` before enabling confirmation. A read-only account cannot
+use the action. Save/apply or discard pending ProfileTime changes in all sessions
 before resetting; do not edit from another tab during the operation.
 
-This resets profiles, device assignments, counters, bonuses and OWRTPC engine
+This resets profiles, device assignments, counters, bonuses and ProfileTime engine
 settings. Accounting stops briefly, data is erased and the service restarts
 with the shipped defaults and no profiles. There are **no parental-control
 blocks** until you create new profiles. The operation is immediate, not staged
@@ -151,14 +177,10 @@ For a broken config that prevents the page loading, the root SSH equivalent is
 status before retrying: reset may have already erased data. See [API.md](API.md)
 for details and concurrency limits.
 
-The button is available only **after** installing r23. It does not replace the
-one-time monolith migration above. From the already split r22, simply upgrade
-the backend first and the UI second; no removal or reset is required.
-
 ## Verification and subsequent upgrades
 
 ```sh
-apk info -e owrtpc
+apk info -e profiletime
 apk info --who-owns /usr/sbin/owrtpcctl
 owrtpcctl validate
 owrtpcctl status
@@ -169,19 +191,19 @@ ubus call luci-rpc getDHCPLeases
 nft list table inet owrtpc
 ```
 
-After the split, ordinary upgrades replace each package's own files. Update the
+After migrating to ProfileTime, ordinary upgrades replace each package's own files. Update the
 backend before an interface requiring a newer backend. UCI configuration is a
 conffile; persistent counters are included in OpenWrt's sysupgrade keep list.
 This does not replace a backup or guarantee survival through a firmware reset.
 
-To remove **only** the OWRTPC interface:
+To remove **only** the ProfileTime interface:
 
 ```sh
-apk add owrtpc  # retain the backend explicitly in APK world
-apk del luci-app-owrtpc
+apk add profiletime  # retain the backend explicitly in APK world
+apk del luci-app-profiletime
 ```
 
 Do not request recursive removal of the backend. Service, config, counters,
 firewall include, RPC plugin, discovery dependencies and shared ACLs belong to
-`owrtpc` and remain installed. Removing `owrtpc` itself stops its service and
+`profiletime` and remain installed. Removing `profiletime` itself stops its service and
 is not the same operation.

@@ -15,7 +15,7 @@ tar -xJf "$work/shellcheck.tar.xz" -C "$work"
 # BusyBox ash is the target dialect. OpenWrt config_get/json_get_var assign
 # variables by name; rc.common and sourced libraries consume their globals.
 # SC2154/SC2034 cannot model those APIs; all other warning/error rules remain on.
-git ls-files owrtpc/files | while IFS= read -r file; do
+git ls-files profiletime/files | while IFS= read -r file; do
     if grep -q '^#!/bin/sh' "$file"; then
         "$work/shellcheck-v0.11.0/shellcheck" --shell=busybox \
             --severity=warning --exclude=SC2034,SC2154 "$file"

@@ -3,10 +3,10 @@
 # Container-only test. /project is mounted read-only; never run on a router.
 set -eu
 mode=$1
-version=$(sed -n 's/^PKG_VERSION:=//p' /project/owrtpc/Makefile)
-release=$(sed -n 's/^PKG_RELEASE:=//p' /project/owrtpc/Makefile)
-backend=/packages/owrtpc-$version-r$release.apk
-frontend=/packages/luci-app-owrtpc-$version-r$release.apk
+version=$(sed -n 's/^PKG_VERSION:=//p' /project/profiletime/Makefile)
+release=$(sed -n 's/^PKG_RELEASE:=//p' /project/profiletime/Makefile)
+backend=/packages/profiletime-$version-r$release.apk
+frontend=/packages/luci-app-profiletime-$version-r$release.apk
 legacy=/legacy/luci-app-owrtpc-0.1.0_alpha1-r20.apk
 [ -f /.dockerenv ] || { echo 'Docker only' >&2; exit 1; }
 if [ "$mode" = clean ]; then
@@ -36,27 +36,36 @@ if [ "$mode" = headless ]; then
 	! apk info -e luci-base
 	[ ! -e /www/luci-static/resources/luci.js ]
 fi
-if [ "$mode" = upgrade ] || [ "$mode" = split-upgrade ]; then
+if [ "$mode" = upgrade ] || [ "$mode" = split-upgrade ] || [ "$mode" = rename-upgrade ]; then
 	if [ "$mode" = upgrade ]; then
 		apk --keys-dir /project/keys verify "$legacy"
 		apk --allow-untrusted add "$legacy"
 	else
+		case "$mode" in
+			split-upgrade) old_version=0.1.0_alpha1-r22 ;;
+			rename-upgrade) old_version=0.4.0-r9 ;;
+		esac
 		for name in owrtpc luci-app-owrtpc; do
-			apk --keys-dir /project/keys verify "/legacy/$name-0.1.0_alpha1-r22.apk"
-			apk --allow-untrusted add "/legacy/$name-0.1.0_alpha1-r22.apk"
+			apk --keys-dir /project/keys verify "/legacy/$name-$old_version.apk"
+			apk --allow-untrusted add "/legacy/$name-$old_version.apk"
 		done
-		# The reset UI must not install against a backend without reset support.
+		# An individual upload must not allow the old and new packages to overlap.
 		if apk --allow-untrusted add "$frontend"; then
-			echo 'FAIL: r23 frontend accepted r22 backend' >&2; exit 1
+			echo 'FAIL: ProfileTime UI installed without the ProfileTime backend' >&2; exit 1
 		fi
 	fi
 	uci set owrtpc.main.sample_interval=3600
 	uci set owrtpc.main.activity_threshold_bytes=262144
 	uci set owrtpc.preserved=profile
 	uci set owrtpc.preserved.name='Preserved profile'
-	uci set owrtpc.preserved.daily_minutes=90
-	uci set owrtpc.preserved.weekday_daily_minutes=60
-	uci set owrtpc.preserved.weekend_daily_minutes=120
+	if [ "$mode" = rename-upgrade ]; then
+		uci set owrtpc.preserved.mon_thu_daily_minutes=60
+		uci set owrtpc.preserved.fri_sun_daily_minutes=120
+	else
+		uci set owrtpc.preserved.daily_minutes=90
+		uci set owrtpc.preserved.weekday_daily_minutes=60
+		uci set owrtpc.preserved.weekend_daily_minutes=120
+	fi
 	uci add_list owrtpc.preserved.device=02:11:22:33:44:55
 	uci commit owrtpc
 	/etc/init.d/owrtpc restart
@@ -82,16 +91,28 @@ else
 		echo 'FAIL: frontend installed without backend' >&2; exit 1
 	fi
 fi
-apk --allow-untrusted add "$backend"
+if [ "$mode" = split-upgrade ] || [ "$mode" = rename-upgrade ]; then
+	apk --allow-untrusted --simulate add '!owrtpc' '!luci-app-owrtpc' "$backend" "$frontend"
+	apk --allow-untrusted add '!owrtpc' '!luci-app-owrtpc' "$backend" "$frontend"
+	! apk info -e owrtpc
+	! apk info -e luci-app-owrtpc
+	apk info -e profiletime
+	apk info -e luci-app-profiletime
+else
+	apk --allow-untrusted add "$backend"
+fi
 if [ "$mode" = clean ]; then
 	OWRTPC_TEST_CTL_SOURCE=/usr/sbin/owrtpcctl sh /project/tests/pipe-lock.sh
 fi
 [ ! -x /etc/uci-defaults/90-owrtpc ] || /etc/uci-defaults/90-owrtpc
-apk info --who-owns /usr/sbin/owrtpcctl | grep -q 'owrtpc-'
-apk info --who-owns /usr/libexec/rpcd/owrtpc | grep -q 'owrtpc-'
-apk info --who-owns /usr/share/rpcd/acl.d/owrtpc.json | grep -q 'owrtpc-'
-grep -qx '/etc/config/owrtpc' /lib/apk/packages/owrtpc.conffiles
-grep -qx '/etc/owrtpc/state/' /lib/upgrade/keep.d/owrtpc
+apk info --who-owns /usr/sbin/owrtpcctl | grep -q 'profiletime-'
+apk info --who-owns /usr/libexec/rpcd/owrtpc | grep -q 'profiletime-'
+apk info --who-owns /usr/share/rpcd/acl.d/owrtpc.json | grep -q 'profiletime-'
+grep -qx '/etc/config/owrtpc' /lib/apk/packages/profiletime.conffiles
+grep -qx '/etc/owrtpc/state/' /lib/upgrade/keep.d/profiletime
+if [ "$mode" = rename-upgrade ]; then
+	cmp /etc/config/owrtpc /tmp/expected-config
+fi
 if [ "$mode" = upgrade ] || [ "$mode" = split-upgrade ]; then
 	# Exercise bedtime migration after upgrade without making package restart
 	# behavior depend on the container's wall clock.
@@ -100,7 +121,7 @@ if [ "$mode" = upgrade ] || [ "$mode" = split-upgrade ]; then
 	uci set owrtpc.preserved.weekend_bedtime_start=23:00
 	uci set owrtpc.preserved.weekend_bedtime_end=09:00
 	uci commit owrtpc
-	/project/owrtpc/files/etc/uci-defaults/90-owrtpc
+	/project/profiletime/files/etc/uci-defaults/90-owrtpc
 	[ "$(uci -q get owrtpc.main.sample_interval)" = 3600 ]
 	[ "$(uci -q get owrtpc.main.activity_threshold_bytes)" = 262144 ]
 	[ "$(uci -q get owrtpc.preserved.mon_thu_daily_minutes)" = 60 ]
@@ -112,6 +133,8 @@ if [ "$mode" = upgrade ] || [ "$mode" = split-upgrade ]; then
 	! uci -q get owrtpc.preserved.daily_minutes >/dev/null
 	! uci -q get owrtpc.preserved.weekday_daily_minutes >/dev/null
 	! uci -q get owrtpc.preserved.weekend_daily_minutes >/dev/null
+fi
+if [ "$mode" = upgrade ] || [ "$mode" = split-upgrade ] || [ "$mode" = rename-upgrade ]; then
 	[ "$(uci -q get owrtpc.preserved.name)" = 'Preserved profile' ]
 	[ "$(uci -q get owrtpc.preserved.device)" = '02:11:22:33:44:55' ]
 	[ "$(cat /tmp/owrtpc/profile-preserved.used)" = 321 ]
@@ -144,7 +167,7 @@ printf '%s\n' "$status" | grep -q '"used_seconds": 456'
 capabilities=$(ubus call owrtpc capabilities)
 printf '%s\n' "$capabilities" | jsonfilter -e '@.api' | grep -qx owrtpc-mobile
 printf '%s\n' "$capabilities" | jsonfilter -e '@.major' | grep -qx 1
-printf '%s\n' "$capabilities" | jsonfilter -e '@.minor' | grep -qx 6
+printf '%s\n' "$capabilities" | jsonfilter -e '@.minor' | grep -qx 7
 [ "$(printf '%s\n' "$capabilities" | jsonfilter -e '@.backend_version')" = "$version-r$release" ]
 printf '%s\n' "$capabilities" | jsonfilter -e '@.features[*]' | grep -qx profiles.read
 printf '%s\n' "$capabilities" | jsonfilter -e '@.features[*]' | grep -qx profiles.write
@@ -197,13 +220,15 @@ if check_access uci firewall write; then
 fi
 sh /project/docker/policy-test.sh
 if [ "$mode" != headless ]; then
-	apk --allow-untrusted add "$frontend"
+	if ! apk info -e luci-app-profiletime; then
+		apk --allow-untrusted add "$frontend"
+	fi
 	ubus -t 30 wait_for session owrtpc luci-rpc
-	apk info --who-owns /www/luci-static/resources/view/owrtpc/profiles-v2.js | grep -q luci-app-owrtpc
+	apk info --who-owns /www/luci-static/resources/view/owrtpc/profiles-v2.js | grep -q luci-app-profiletime
 	/usr/sbin/uhttpd -f -h /www -x /cgi-bin -u /ubus -p 127.0.0.1:80 &
 	sleep 1
 	# LuCI correctly returns 403 with a login page for anonymous requests.
-	# Authenticate and check that its dispatcher serves the OWRTPC view.
+	# Authenticate and check that its dispatcher serves the ProfileTime view.
 	ui_session=$(ubus call session login '{"username":"root","password":"owrtpc"}' | jsonfilter -e '@.ubus_rpc_session')
 	# Match LuCI session_setup(): authenticated sessions carry a CSRF token.
 	ubus call session set "{\"ubus_rpc_session\":\"$ui_session\",\"values\":{\"token\":\"owrtpc-package-test\"}}"
@@ -212,10 +237,10 @@ if [ "$mode" != headless ]; then
 	wget -q -O - http://127.0.0.1/luci-static/resources/view/owrtpc/profiles-v2.js | grep -q 'callStatus'
 	pid_before=$(pidof owrtpcd)
 	[ -n "$pid_before" ]
-	apk del luci-app-owrtpc
+	apk del luci-app-profiletime
 	[ "$(pidof owrtpcd)" = "$pid_before" ]
 	[ ! -e /www/luci-static/resources/view/owrtpc/profiles-v2.js ]
-	apk info -e owrtpc
+	apk info -e profiletime
 	/etc/init.d/rpcd restart
 	ubus -t 30 wait_for owrtpc luci-rpc session
 	ubus call owrtpc status | grep -q profiles
@@ -256,7 +281,7 @@ done
 cmp /etc/config/owrtpc /tmp/reset-before-config
 [ "$(cat /tmp/owrtpc/profile-reset_test.used)" = 321 ]
 mkdir /var/lock/owrtpc-action.lock
-ubus call owrtpc reset '{"confirmation":"RESET OWRTPC"}' | jsonfilter -e '@.error' | grep -q 'OWRTPC is busy'
+ubus call owrtpc reset '{"confirmation":"RESET OWRTPC"}' | jsonfilter -e '@.error' | grep -q 'ProfileTime is busy'
 rmdir /var/lock/owrtpc-action.lock
 cmp /etc/config/owrtpc /tmp/reset-before-config
 mv /etc/owrtpc/state /etc/owrtpc/state.saved
@@ -289,13 +314,13 @@ fi
 session=$(ubus call session login '{"username":"owrtpc-test","password":"owrtpc"}' | jsonfilter -e '@.ubus_rpc_session')
 check_access ubus owrtpc reset
 ubus call uci set "{\"ubus_rpc_session\":\"$session\",\"config\":\"owrtpc\",\"section\":\"main\",\"values\":{\"enabled\":\"0\"}}"
-ubus call owrtpc reset '{"confirmation":"RESET OWRTPC"}' | jsonfilter -e '@.error' | grep -q 'pending OWRTPC changes'
+ubus call owrtpc reset '{"confirmation":"RESET OWRTPC"}' | jsonfilter -e '@.error' | grep -q 'pending ProfileTime changes'
 cmp /etc/config/owrtpc /tmp/reset-before-config
 /etc/init.d/owrtpc running
 ubus call uci revert "{\"ubus_rpc_session\":\"$session\",\"config\":\"owrtpc\"}"
 mkdir -p /var/run/rpcd/snapshot-files
 cp /etc/config/owrtpc /var/run/rpcd/snapshot-files/owrtpc
-ubus call owrtpc reset '{"confirmation":"RESET OWRTPC"}' | jsonfilter -e '@.error' | grep -q 'pending OWRTPC changes'
+ubus call owrtpc reset '{"confirmation":"RESET OWRTPC"}' | jsonfilter -e '@.error' | grep -q 'pending ProfileTime changes'
 rm /var/run/rpcd/snapshot-files/owrtpc
 # Missing packaged defaults must fail without stopping or deleting anything.
 mv /usr/share/owrtpc/defaults/owrtpc /usr/share/owrtpc/defaults/owrtpc.saved
@@ -352,7 +377,7 @@ if [ "$mode" = clean ]; then
 	if PATH="/tmp/reset-failbin:$PATH" owrtpcctl reset --confirm > /tmp/reset-failure 2>&1; then
 		echo 'FAIL: reset succeeded despite failed firewall initialization' >&2; exit 1
 	fi
-	grep -q 'Data was reset, but OWRTPC policy initialization failed' /tmp/reset-failure
+	grep -q 'Data was reset, but ProfileTime policy initialization failed' /tmp/reset-failure
 	! /etc/init.d/owrtpc running
 	cmp /etc/config/owrtpc /usr/share/owrtpc/defaults/owrtpc
 fi

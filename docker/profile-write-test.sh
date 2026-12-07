@@ -14,10 +14,14 @@ request() {
     json_add_string section docker_test
     json_add_string name "$1"
     json_add_boolean enabled 1
+    case "${2:-}" in
+        0|1) json_add_boolean downtime_enabled "$2" ;;
+        invalid) json_add_string downtime_enabled false ;;
+    esac
     json_add_int mon_thu_daily_minutes 30
     json_add_int fri_sun_daily_minutes 30
-    json_add_string sun_thu_bedtime_start ''
-    json_add_string sun_thu_bedtime_end ''
+    json_add_string sun_thu_bedtime_start "${3:-}"
+    json_add_string sun_thu_bedtime_end "${4:-}"
     json_add_string fri_sat_bedtime_start ''
     json_add_string fri_sat_bedtime_end ''
     json_add_int activity_threshold_bytes 0
@@ -77,3 +81,20 @@ request 'Failed policy restore' | sh "$work/rpc" call profile_apply | grep -q '"
 cmp /etc/config/owrtpc "$work/config"
 owrtpcctl apply >/dev/null
 echo 'PASS: profile input, pending edits, isolated UCI failure and unknown rollback'
+
+# Exercise the advertised write path against real rpcd, UCI and the engine.
+request 'Invalid down time' invalid | sh /usr/libexec/rpcd/owrtpc call profile_apply |
+    grep -q '"code": "validation_failed"'
+cmp /etc/config/owrtpc "$work/config"
+for flag in 0 '' 1; do
+    revision=$(ubus call owrtpc edit_snapshot | jsonfilter -e '@.revision')
+    ubus call owrtpc profile_apply "$(request 'Down time test' "$flag" 21:30 07:00)" |
+        grep -q '"success": true'
+    [ "$(uci get owrtpc.docker_test.downtime_enabled)" = "${flag:-0}" ]
+    [ "$(uci get owrtpc.docker_test.sun_thu_bedtime_start)" = 21:30 ]
+    [ "$(uci get owrtpc.docker_test.sun_thu_bedtime_end)" = 07:00 ]
+    [ "$(uci get owrtpc.docker_test.mon_thu_daily_minutes)" = 30 ]
+done
+cp "$work/config" /etc/config/owrtpc
+owrtpcctl apply >/dev/null
+echo 'PASS: down-time toggle saves atomically, preserves hours and supports older clients'

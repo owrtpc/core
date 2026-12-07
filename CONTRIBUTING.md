@@ -1,6 +1,6 @@
-# Contributing to OWRTPC
+# Contributing to ProfileTime
 
-Thank you for helping improve OWRTPC. Bug reports, device test results,
+Thank you for helping improve ProfileTime. Bug reports, device test results,
 documentation improvements and focused code changes are welcome.
 
 ## Before opening an issue

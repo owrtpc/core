@@ -1,4 +1,4 @@
-# OWRTPC Mobile: product and technical design
+# ProfileTime Mobile: product and technical design
 
 Status (2026-09-07): M3 functionality implemented for the shared Android and
 iOS app. Connection, quick actions, profile details, editing and creation are
@@ -11,7 +11,7 @@ commitment.
 
 ## Product promise
 
-OWRTPC Mobile is a small, trustworthy companion for a parent who needs to see
+ProfileTime Mobile is a small, trustworthy companion for a parent who needs to see
 the state of their profiles and make a deliberate change without opening LuCI.
 It connects over HTTPS to one OpenWrt router, on the local network or through
 an externally configured, working VPN. The router remains the source of truth
@@ -20,7 +20,7 @@ for configuration, accounting, quotas and enforcement.
 The first release must be:
 
 - equally usable on Android and iOS;
-- useful without an OWRTPC, Apple, Google or vendor cloud account;
+- useful without a ProfileTime, Apple, Google or vendor cloud account;
 - honest about whether a value is live, stale, pending or applied;
 - safe around credentials, transport errors and conflicting edits;
 - accessible without relying on colour, gestures or perfect vision;
@@ -33,7 +33,7 @@ nor duplicates the policy engine.
 
 ### Included
 
-1. Connect to one router by address and authenticated OWRTPC account.
+1. Connect to one router by address and authenticated ProfileTime account.
 2. Show profile state, today's schedule, used time and remaining time.
 3. Run immediate Block/Unblock, Enable/Disable, +1h, +4h and All Day actions.
 4. Create, edit, reorder and delete profiles.
@@ -52,14 +52,14 @@ nor duplicates the policy engine.
 ### Explicitly deferred
 
 - VPN implementation, provisioning, activation, detection/selection wizards,
-  relay services and OWRTPC cloud accounts;
+  relay services and ProfileTime cloud accounts;
 - notifications, background polling and widgets;
 - more than one saved router;
 - web filtering, content inspection or changes to the policy algorithm;
 - usage history, reports and comparisons across days;
 - router setup, package installation, firmware management and firewall edits;
 - child-facing views, approval requests and shared-family accounts;
-- full OWRTPC data reset from the mobile app.
+- full ProfileTime data reset from the mobile app.
 
 The full reset API remains available to other authenticated clients, but it is
 excluded from V1 because the companion does not yet provide backup
@@ -69,17 +69,17 @@ or recovery workflows appropriate to that destructive action.
 
 WireGuard on OpenWrt is the first documented option; Tailscale is an optional
 alternative when direct connectivity is impractical. Setup and troubleshooting
-belong to the user or network administrator, outside OWRTPC. See
+belong to the user or network administrator, outside ProfileTime. See
 [the external VPN guide](MOBILE_VPN.md).
 
-OWRTPC does not install VPN packages, create keys or tunnels, change routes,
+ProfileTime does not install VPN packages, create keys or tunnels, change routes,
 DNS or firewall rules, manage provider accounts, or start another app. No VPN
 SDK, native VPN extension or VPN permissions are added. Flutter remains the
 shared application framework. The previous proposed automatic remote-access
 wizard is not part of the approved scope.
 
 The phone's environment must already provide access to the router's HTTPS
-endpoint. That may require an external VPN client; OWRTPC does not promise a
+endpoint. That may require an external VPN client; ProfileTime does not promise a
 client-free VPN. Its responsibility is normal HTTPS access, certificate
 verification, authentication and safe recovery from connection loss. A VPN
 status indicator alone does not prove that the endpoint is reachable.
@@ -139,7 +139,7 @@ flowchart TD
     B --> C[Router address]
     C --> D[Verify TLS identity]
     D --> E[Sign in]
-    E --> F{Compatible OWRTPC API?}
+    E --> F{Compatible ProfileTime API?}
     F -- no --> G[Upgrade or permission guidance]
     F -- yes --> H[Profiles]
     H --> I[Quick-action sheet]
@@ -160,8 +160,8 @@ flowchart TD
 
 The connection flow asks only for information needed at that step:
 
-1. Explain that OWRTPC connects to the router over the local network or an
-   externally configured VPN and requires no OWRTPC cloud account.
+1. Explain that ProfileTime connects to the router over the local network or an
+   externally configured VPN and requires no ProfileTime cloud account.
 2. Request the operating-system local-network permission in context. If it is
    denied, keep manual guidance and a link to system settings available.
 3. Accept a host name or IP address and optional port. Normalize it to an HTTPS
@@ -172,7 +172,7 @@ The connection flow asks only for information needed at that step:
    the accepted identity. A changed pin blocks login until the user deliberately
    pairs again.
 5. Ask for username and password. "Remember on this device" is off by default.
-6. Log in, inspect the returned ACLs and query the OWRTPC compatibility
+6. Log in, inspect the returned ACLs and query the ProfileTime compatibility
    handshake. Explain separately when credentials are wrong, the `owrtpc` grant
    is missing or the backend is too old.
 
@@ -224,7 +224,7 @@ do not accidentally open details.
 
 Block/Unblock is a labelled, direct button. Blocking requires a short
 confirmation because it interrupts access; unblocking does not. Enable/Disable
-uses the visible card switch; disabling requires confirmation that OWRTPC will
+uses the visible card switch; disabling requires confirmation that ProfileTime will
 stop accounting and enforcing that profile.
 
 **Add time** opens a platform sheet with +1 hour, +4 hours and All Day. The sheet
@@ -412,7 +412,7 @@ snapshot and compare-and-apply operation:
 5. Read live status and a new edit snapshot, then report success only when both
    match the submitted draft.
 
-The backend serializes official OWRTPC actions, validates the complete
+The backend serializes official ProfileTime actions, validates the complete
 configuration and restores the previous configuration if policy application
 fails. This replaces the previously planned generic UCI write path: rpcd delta
 files contain new values but not the values they replace, so a separate
@@ -511,7 +511,7 @@ reviewed.
 ## Visual and interaction system
 
 The visual tone is calm, operational and non-punitive, with a modern technical
-edge. OWRTPC uses system fonts, large readable time values and restrained
+edge. ProfileTime uses system fonts, large readable time values and restrained
 surfaces. Light appearance uses an acid-green accent: bright lime is reserved
 for filled controls and progress, while a darker companion green is used for
 text and icons so contrast remains accessible. Dark uses a vivid
@@ -624,7 +624,7 @@ this product specification.
 - router reboot, Wi-Fi loss and phone backgrounding during every write phase;
 - wrong clock/timezone on the phone while the router clock remains correct;
 - self-signed certificate renewal and unexpected certificate replacement;
-- read-only and write-capable OWRTPC accounts;
+- read-only and write-capable ProfileTime accounts;
 - installation without GL.iNet packages and with optional discovery unavailable.
 - external VPN access on physical iOS and Android phones with home Wi-Fi off:
   login, reads, verified writes, tunnel loss/reconnection and unchanged TLS

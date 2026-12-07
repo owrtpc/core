@@ -48,13 +48,13 @@ docker run --rm --privileged --platform linux/arm64 \
 		unsquashfs -no-progress -d /work/rootfs "$root_image" >/dev/null
 		mkdir -p /work/rootfs/usr/local/bin
 		if [ "$OWRTPC_OVERLAY" = both ]; then
-			cp -a /project/owrtpc/files/. /work/rootfs/
+			cp -a /project/profiletime/files/. /work/rootfs/
 			mkdir -p /work/rootfs/usr/share/owrtpc/defaults
-			cp /project/owrtpc/files/etc/config/owrtpc /work/rootfs/usr/share/owrtpc/defaults/owrtpc
+			cp /project/profiletime/files/etc/config/owrtpc /work/rootfs/usr/share/owrtpc/defaults/owrtpc
 			chmod 0755 /work/rootfs/usr/libexec/owrtpc-reset
-			cp -a /project/luci-app-owrtpc/root/. /work/rootfs/
+			cp -a /project/luci-app-profiletime/root/. /work/rootfs/
 			mkdir -p /work/rootfs/www
-			cp -a /project/luci-app-owrtpc/htdocs/. /work/rootfs/www/
+			cp -a /project/luci-app-profiletime/htdocs/. /work/rootfs/www/
 		fi
 		cp /project/docker/entrypoint.sh /work/rootfs/usr/local/bin/owrtpc-docker-entrypoint
 		chmod 0755 /work/rootfs/usr/local/bin/owrtpc-docker-entrypoint

@@ -6,9 +6,9 @@ M3 is accepted; public release gates remain tracked in M4.
 ## Independent distribution
 
 OpenWrt supports custom source feeds and separately distributed packages. An
-independent OWRTPC release does not require its packages to be merged into an
+independent ProfileTime release does not require its packages to be merged into an
 OpenWrt repository first. We remain responsible for licensing, signed artifacts,
-compatibility evidence, maintenance, security and truthful branding. The OWRTPC
+compatibility evidence, maintenance, security and truthful branding. The ProfileTime
 naming/trademark question must be resolved before promotion.
 
 Mobile store review is a separate process managed by Apple and Google. Acceptance
@@ -18,7 +18,7 @@ of a router package does not approve its companion app for either store.
 
 1. Resolve naming before choosing permanent public package and app identities.
 2. Confirm source-feed placement and dependencies. The normal candidate split is
-   backend in `openwrt/packages`, web interface in `openwrt/luci`; OWRTPC has the
+   backend in `openwrt/packages`, web interface in `openwrt/luci`; ProfileTime has the
    dependency issue below, so this placement is not yet submission-ready.
 3. Prepare focused pull requests against the development branches, following the
    target repository's current contribution rules. Declare licence, maintainer,
@@ -39,7 +39,7 @@ gates pass; it is not a prerequisite for that distribution channel.
 
 ## OWRTPC-specific dependency decision
 
-`owrtpc/Makefile` currently depends on `rpcd-mod-luci`, provided by the LuCI source
+`profiletime/Makefile` currently depends on `rpcd-mod-luci`, provided by the LuCI source
 feed. The `openwrt/packages` contribution rules permit dependencies only on the
 OpenWrt core packages or that packages feed. Our external SDK build includes
 LuCI and passes, but that does not resolve the upstream contribution rule.
@@ -73,4 +73,4 @@ control model while resolving this choice.
 - [Packages contribution rules](https://github.com/openwrt/packages/blob/master/CONTRIBUTING.md)
 - [LuCI contribution rules](https://github.com/openwrt/luci/blob/master/CONTRIBUTING.md)
 - [Trademark policy](https://openwrt.org/trademark)
-- [OWRTPC conformance and release gates](RELEASE_REVIEW.md)
+- [ProfileTime conformance and release gates](RELEASE_REVIEW.md)

@@ -12,7 +12,7 @@ Install the backend using [INSTALL.md](INSTALL.md), retaining a configuration
 backup and the previous signed packages. LuCI is optional. The mobile transport
 requires `uhttpd`, `uhttpd-mod-ubus`, a TLS provider supported by the firmware,
 and an HTTPS certificate/key. An existing working LuCI HTTPS installation can
-provide that transport. OWRTPC itself does not install or expose a web server.
+provide that transport. ProfileTime itself does not install or expose a web server.
 On a headless installation, configure the firmware's HTTPS service first;
 installing `uhttpd-mod-ubus` alone does not establish working TLS.
 
@@ -32,11 +32,11 @@ app local-network access when the operating system requests it.
 
 Outside home, first establish an external VPN that can reach this HTTPS
 listener. Follow [access through WireGuard or Tailscale](MOBILE_VPN.md).
-OWRTPC does not configure or activate VPNs. VPN access still requires HTTPS,
+ProfileTime does not configure or activate VPNs. VPN access still requires HTTPS,
 certificate verification and a router account; a connected tunnel alone is
 not evidence that the router service is reachable.
 
-Software and hardware flow offloading must both be disabled for OWRTPC traffic
+Software and hardware flow offloading must both be disabled for ProfileTime traffic
 accounting. In LuCI, inspect **Network > Firewall > General Settings**. Firmware
 with a separate acceleration feature requires its vendor-specific check too.
 Verify `owrtpcctl validate`, `owrtpcctl status` and `owrtpcctl diagnostics` after
@@ -78,7 +78,7 @@ fingerprint blocks login. After a deliberate certificate renewal, obtain and
 compare the new fingerprint through the trusted channel before pairing again;
 never accept an unexpected replacement merely to dismiss the error.
 
-## Create an account limited to OWRTPC
+## Create an account limited to ProfileTime
 
 Use a separate rpcd login instead of sharing the router administrator password.
 This account is for the mobile API and does not require a Unix/SSH account.
@@ -104,11 +104,11 @@ initially a read-only account. To allow this user to manage profiles, add:
         list write 'owrtpc'
 ```
 
-The write grant includes OWRTPC quick actions, profile transactions and reset
-of **all OWRTPC data**. It does not grant firewall/network configuration writes.
+The write grant includes ProfileTime quick actions, profile transactions and reset
+of **all ProfileTime data**. It does not grant firewall/network configuration writes.
 The read grant includes profiles, device discovery and relevant configuration
 reads; it is not an account restricted to one child's profile. See the exact
-[backend ACL](../owrtpc/files/usr/share/rpcd/acl.d/owrtpc.json).
+[backend ACL](../profiletime/files/usr/share/rpcd/acl.d/owrtpc.json).
 
 Protect `/etc/config/rpcd` with owner-only permissions, save the file, and restart
 rpcd during a maintenance window. Existing web/mobile sessions may end:
@@ -138,7 +138,7 @@ Feature flags and session permissions control availability; version strings
 alone do not. Install matching backend/LuCI packages from one release, backend
 first. A GitHub core `.apk` is an OpenWrt package, not an Android app installer.
 For upgrade/migration failures, follow [installation and recovery](INSTALL.md).
-Do not reset OWRTPC as a connectivity troubleshooting step.
+Do not reset ProfileTime as a connectivity troubleshooting step.
 
 Before public delivery, record the exact core/mobile source SHA, installed
 versions/builds, router firmware and phone OS in the

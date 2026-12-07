@@ -32,7 +32,7 @@ jobs:
 
       - name: Validate JSON files
         run: |
-          find owrtpc luci-app-owrtpc -type f -name '*.json' -print0 \
+          find profiletime luci-app-profiletime -type f -name '*.json' -print0 \
             | xargs -0 -n1 jq empty
 
   packages:

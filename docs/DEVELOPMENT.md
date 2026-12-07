@@ -26,11 +26,11 @@ legacy grant alias. LuCI has no service, configuration file or engine payload.
 Link both packages into an OpenWrt 25.12+ tree with the LuCI feed installed:
 
 ```sh
-ln -s /path/to/core/owrtpc package/owrtpc
-ln -s /path/to/core/luci-app-owrtpc package/luci-app-owrtpc
+ln -s /path/to/core/profiletime package/profiletime
+ln -s /path/to/core/luci-app-profiletime package/luci-app-profiletime
 make menuconfig
-# Network > owrtpc; optionally LuCI > Applications > luci-app-owrtpc
-make package/owrtpc/compile package/luci-app-owrtpc/compile V=s
+# Network > profiletime; optionally LuCI > Applications > luci-app-profiletime
+make package/profiletime/compile package/luci-app-profiletime/compile V=s
 ```
 
 The standalone discovery dependency `rpcd-mod-luci` is in the LuCI *source
@@ -70,7 +70,7 @@ release key, and must not be distributed. The lifecycle suite uses real APK
 installation and scripts: clean backend/UI install, removal of the UI without
 restarting the backend, a system with all of LuCI removed, restricted rpcd
 login/ACL checks, actual host hints, policy tests and migration from the real
-signed r20 APK in `dist/`, plus upgrade from the signed split r22 pair. Preserve
+signed r20 APK in `dist/`, plus upgrades from the signed split r22 and r9 pairs. Preserve
 these historical artifacts. CI runs clean/headless cases without those binaries.
 
 The lifecycle suite also tests full reset with and without LuCI: explicit

@@ -17,7 +17,7 @@ docker run --rm --platform linux/amd64 -v "$PROJECT_DIR:/project:ro" \
 		tar --zstd -xf "/project/tmp/full-sdk/$SDK_NAME.tar.zst" -C /work
 		cd "/work/$SDK_NAME"
 		sh /project/scripts/setup-sdk.sh
-		ln -s /project/owrtpc package/owrtpc
-		ln -s /project/luci-app-owrtpc package/luci-app-owrtpc
+		ln -s /project/profiletime package/profiletime
+		ln -s /project/luci-app-profiletime package/luci-app-profiletime
 		sh /project/scripts/sdk-build.sh --full
 	'
