@@ -7,7 +7,8 @@ stored usage, LuCI route and ubus interfaces.
 
 ProfileTime is an independent, open-source parental-control application for OpenWrt
 25.12 and newer. Its standalone backend uses UCI, rpcd and nftables/firewall4; an optional
-LuCI package supplies the web interface.
+LuCI package supplies the web interface. The backend and LuCI package are
+free of charge and open source.
 
 The project is maintained under the [owrtpc GitHub organization](https://github.com/owrtpc).
 The canonical repository is
