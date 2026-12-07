@@ -38,7 +38,8 @@ jobs:
   packages:
     # nftables needs native Netlink; QEMU user mode cannot emulate NETLINK_NETFILTER.
     runs-on: ubuntu-24.04-arm
-    timeout-minutes: 30
+    # Cold runners can spend over 25 minutes downloading the pinned SDK and firmware.
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
