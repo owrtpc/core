@@ -26,7 +26,7 @@ The canonical repository is
   of extra time, or allow the rest of the day. Extra time preserves any unused
   base allowance and does not override scheduled down time.
 
-![LuCI profile list showing Family and Guests, assigned devices, time remaining, and quick actions](docs/screenshots/luci-profiles.jpg)
+![LuCI profile list showing Oliver, Emily, and Guests, assigned devices, time remaining, and quick actions](docs/screenshots/luci-profiles.jpg)
 
 ### Daily allowances and scheduled down time
 
@@ -36,7 +36,7 @@ The canonical repository is
 - **Scheduled pauses.** Set separate down-time windows for Sunday–Thursday
   and Friday–Saturday, including windows that cross midnight.
 
-![LuCI Family profile editor showing two assigned devices, daily allowances, and overnight windows](docs/screenshots/luci-profile-detail.jpg)
+![LuCI Oliver profile editor showing two assigned devices, daily allowances, and overnight windows](docs/screenshots/luci-profile-detail.jpg)
 
 LuCI reports quick-action results through native notifications. You can also
 reset ProfileTime data after confirmation without reinstalling its packages.
