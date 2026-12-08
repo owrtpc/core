@@ -9,6 +9,10 @@ ProfileTime is an independent, open-source parental-control application for Open
 25.12 and newer. Its standalone backend uses UCI, rpcd and nftables/firewall4; an optional
 LuCI package supplies the web interface.
 
+The backend and LuCI packages are architecture-independent and designed for
+routers running OpenWrt 25.12 or later. See the [installation guide](docs/INSTALL.md)
+for dependencies and setup details.
+
 The project is maintained under the [owrtpc GitHub organization](https://github.com/owrtpc).
 The canonical repository is
 [owrtpc/core](https://github.com/owrtpc/core).
