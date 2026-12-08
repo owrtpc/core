@@ -50,7 +50,9 @@ Usage is periodically checkpointed to flash at a configurable interval.
 
 - **Manage profiles from your phone.** View access state, device usage, and
   profile schedules in the [ProfileTime companion app](https://profiletime.oddanvil.studio/).
-  Connect over your home network or through a separately configured VPN.
+  Connect over your home network or through a separately configured VPN. The app is in
+  preparation for launch, with Italian, English, French, German, and Spanish
+  planned.
 
 <p>
   <img src="docs/screenshots/mobile-profiles-light.png" width="240" alt="ProfileTime mobile app showing the profile list, access status, and time remaining">
