@@ -5,7 +5,7 @@ Use the [one-time package migration](docs/INSTALL.md#one-time-migration-from-the
 when upgrading from OWRTPC. ProfileTime retains the existing UCI configuration,
 stored usage, LuCI route and ubus interfaces.
 
-ProfileTime is an independent, open-source parental-control application for OpenWrt
+ProfileTime is an independent, open-source parental control tool for OpenWrt
 25.12 and newer. Its standalone backend uses UCI, rpcd and nftables/firewall4; an optional
 LuCI package supplies the web interface.
 
