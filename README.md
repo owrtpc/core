@@ -13,20 +13,49 @@ The project is maintained under the [owrtpc GitHub organization](https://github.
 The canonical repository is
 [owrtpc/core](https://github.com/owrtpc/core).
 
-The first milestone supports:
+## Features
 
-- independent profiles;
-- multiple devices per profile, with one profile at most per device;
-- Monday–Thursday and Friday–Sunday profile allowances shared cumulatively by
-  all devices;
-- Sunday–Thursday and Friday–Saturday bedtime windows, including midnight
-  crossing and the following morning;
-- immediate manual block/unblock, +1h, +4h and All Day quick actions;
-- replacement-based same-day extra time: +1h or +4h sets that much time
-  available from the action, without shortening the unused base allowance;
-- native LuCI notifications for quick-action results;
-- full ProfileTime data reset with explicit confirmation, without reinstalling packages;
-- lightweight usage accounting with periodic, configurable flash checkpoints.
+### Profiles, connected devices, and quick controls
+
+- **Independent profiles.** Give family members or guests their own rules and
+  group their phones, computers, or consoles under one profile. Each device
+  belongs to at most one profile.
+- **Usage at a glance.** See devices, daily time used and remaining, scheduled
+  down time, and current access state in the LuCI profile list.
+- **Quick actions.** Block or unblock access immediately, grant one or four hours
+  of extra time, or allow the rest of the day. Extra time preserves any unused
+  base allowance and does not override scheduled down time.
+
+![LuCI profile list showing Family and Guests, assigned devices, time remaining, and quick actions](docs/screenshots/luci-profiles.jpg)
+
+### Daily allowances and scheduled down time
+
+- **One budget per profile.** Set separate daily limits for Monday–Thursday
+  and Friday–Sunday. Two devices active for 30 minutes consume 60 minutes
+  from their shared budget.
+- **Scheduled pauses.** Set separate down-time windows for Sunday–Thursday
+  and Friday–Saturday, including windows that cross midnight.
+
+![LuCI Family profile editor showing two assigned devices, daily allowances, and overnight windows](docs/screenshots/luci-profile-detail.jpg)
+
+LuCI reports quick-action results through native notifications. You can also
+reset ProfileTime data after confirmation without reinstalling its packages.
+Usage is periodically checkpointed to flash at a configurable interval.
+
+### Companion app for Android and iOS
+
+- **Manage profiles from your phone.** View access state, device usage, and
+  profile schedules in the [ProfileTime companion app](https://profiletime.oddanvil.studio/).
+  Connect over your home network or through a separately configured VPN.
+
+<p>
+  <img src="docs/screenshots/mobile-profiles-light.png" width="240" alt="ProfileTime mobile app showing the profile list, access status, and time remaining">
+  <img src="docs/screenshots/mobile-details-light.png" width="240" alt="ProfileTime mobile app showing a profile’s devices, usage, and schedule">
+</p>
+
+The LuCI screenshots come from the OpenWrt Docker demo. The mobile screenshots
+come from app test fixtures. All examples use synthetic data.
+See [screenshot provenance](docs/screenshots/README.md).
 
 ## Daily allowance semantics
 
