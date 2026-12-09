@@ -20,6 +20,11 @@ The canonical repository is
 
 ## Features
 
+ProfileTime is compatible with Adblock for OpenWrt and AdGuard Home. DNS filters
+continue to filter domains, while ProfileTime adds per-profile internet time
+limits and scheduled pauses on the router. You can also use it alongside
+parental controls on individual devices.
+
 ### Profiles, connected devices, and quick controls
 
 - **Independent profiles.** Give family members or guests their own rules and
