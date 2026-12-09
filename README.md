@@ -158,7 +158,9 @@ security issues according to [SECURITY.md](SECURITY.md), not in a public issue.
 
 ## License
 
-Licensed under the [Apache License 2.0](LICENSE).
+Profile Time Core, including the backend and LuCI interface, is licensed under
+the [GNU General Public License, version 3](LICENSE), or (at your option) any
+later version. Earlier releases distributed under Apache-2.0 retain that license.
 
 OpenWrt and LuCI are separate projects. ProfileTime is not affiliated with or
 endorsed by the OpenWrt project.

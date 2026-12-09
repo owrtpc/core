@@ -52,7 +52,7 @@ git commit --signoff
 ```
 
 By signing off, you certify that you have the right to submit the contribution
-under this repository's Apache-2.0 license.
+under this repository's GPL-3.0-or-later license.
 
 ## Release discipline
 

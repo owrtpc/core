@@ -1,5 +1,5 @@
 #!/bin/sh
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: GPL-3.0-or-later
 
 UCI_BIN="${OWRTPC_UCI_BIN:-uci}"
 NFT_BIN="${OWRTPC_NFT_BIN:-nft}"

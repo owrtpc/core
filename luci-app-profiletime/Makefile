@@ -1,10 +1,10 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: GPL-3.0-or-later
 
 include $(TOPDIR)/rules.mk
 
 PKG_VERSION:=0.5.1
 PKG_RELEASE:=1
-PKG_LICENSE:=Apache-2.0
+PKG_LICENSE:=GPL-3.0-or-later
 
 LUCI_TITLE:=ProfileTime parental control
 LUCI_DESCRIPTION:=LuCI interface for the ProfileTime parental control service
