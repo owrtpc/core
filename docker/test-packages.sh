@@ -1,5 +1,5 @@
 #!/bin/sh
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: GPL-3.0-or-later
 set -eu
 PROJECT_DIR=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
 PACKAGES=${1:-$PROJECT_DIR/tmp/test-apks}

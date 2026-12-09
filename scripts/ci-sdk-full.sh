@@ -1,5 +1,5 @@
 #!/bin/sh
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Standard SDK dependency traversal and LuCI minification on native x86_64.
 set -eu
 PROJECT_DIR=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)

@@ -1,5 +1,5 @@
 #!/bin/sh
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Container-only test. /project is mounted read-only; never run on a router.
 set -eu
 mode=$1

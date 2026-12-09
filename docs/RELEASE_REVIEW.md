@@ -65,7 +65,7 @@ requirements; they do not certify third-party products.
 | Native integration | UCI, rc.common/procd, reload trigger and fw4 include; private nftables table | Container policy/reload tests; physical firmware acceptance pending |
 | Preserve administrator control | No cloud account, CLI access, no forced package flags, documented migration/reset and backups | Implemented; real-device install/recovery remains pending |
 | Permissions and privacy | Separate read/write grants limited to OWRTPC, local credentials, no telemetry service | Automated ACL tests; privacy/support surface and device verification pending |
-| Licence and maintenance | Apache-2.0, SPDX metadata, named maintainer, contribution and private reporting policies | Present; shipped mobile third-party notices still required |
+| Licence and maintenance | GPL-3.0-or-later, SPDX metadata, named maintainer, contribution and private reporting policies | Present; shipped mobile third-party notices still required |
 | Version and DCO | Revision increases for package changes; release resets to 1 on version changes; real-name sign-off | Rules aligned; historical nickname commits are not rewritten and need review before any upstream submission |
 | Upstream feed placement | Backend uses `rpcd-mod-luci` from LuCI source feed | Valid for the documented external SDK build; not ready for submission to `openwrt/packages` without resolving its feed dependency rule |
 | LuCI conventions | JS views, JSON menu, POT/translation functions and safe DOM text construction | Uses [upstream package rules](https://github.com/openwrt/luci/blob/openwrt-25.12/luci.mk); translated catalogs/Weblate and browser acceptance remain pending |

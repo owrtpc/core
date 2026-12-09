@@ -1,5 +1,5 @@
 #!/bin/sh
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Build unsigned, ephemeral APKs and test the real installer on native ARM64.
 set -eu
 PROJECT_DIR=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)

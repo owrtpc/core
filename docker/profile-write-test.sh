@@ -1,5 +1,5 @@
 #!/bin/sh
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: GPL-3.0-or-later
 # jshn uses unset variables while implementing its dynamic JSON namespace.
 set -e
 [ -f /.dockerenv ] || exit 1

@@ -79,7 +79,7 @@ msgid "Allowed"
 msgstr ""
 
 #: htdocs/luci-static/resources/view/owrtpc/profiles-v2.js:579
-msgid "Apache-2.0 licence"
+msgid "GPL-3.0-or-later licence"
 msgstr ""
 
 #: htdocs/luci-static/resources/view/owrtpc/profiles-v2.js:557

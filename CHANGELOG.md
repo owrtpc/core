@@ -6,6 +6,10 @@ project intends to follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- License the backend and LuCI interface under GPL-3.0-or-later.
+
 ## [0.5.1] - 2026-12-09
 
 ### Fixed

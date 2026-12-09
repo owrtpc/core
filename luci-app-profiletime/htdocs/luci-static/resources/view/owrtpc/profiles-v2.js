@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 'use strict';
 'require view';
 'require form';
@@ -577,7 +578,7 @@ return view.extend({
 					E('a', { 'href': 'https://github.com/owrtpc/core', 'target': '_blank',
 						'rel': 'noopener noreferrer' }, [ _('Source code') ]), ' · ',
 					E('a', { 'href': 'https://github.com/owrtpc/core/blob/main/LICENSE',
-						'target': '_blank', 'rel': 'noopener noreferrer' }, [ _('Apache-2.0 licence') ]),
+						'target': '_blank', 'rel': 'noopener noreferrer' }, [ _('GPL-3.0-or-later licence') ]),
 					E('br'), _('Independent project, not affiliated with OpenWrt.'), E('br'),
 					_('OpenWrt is a registered trademark of Software Freedom Conservancy (SFC).'), ' ',
 					E('a', { 'href': 'https://openwrt.org', 'target': '_blank',

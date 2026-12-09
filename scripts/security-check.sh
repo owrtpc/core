@@ -1,5 +1,5 @@
 #!/bin/sh
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Native Linux x64 CI. Scanner archives are pinned to official SHA-256 digests.
 set -eu
 cd "$(dirname "$0")/.."
