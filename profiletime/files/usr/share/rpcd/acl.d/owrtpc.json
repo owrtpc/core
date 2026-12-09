@@ -3,6 +3,7 @@
 		"description": "Grant access to ProfileTime parental control",
 		"read": {
 			"ubus": {
+				"uci": ["get"],
 				"owrtpc": [
 					"capabilities",
 					"edit_snapshot",
@@ -52,6 +53,7 @@
 		"description": "Compatibility alias for the ProfileTime API permission",
 		"read": {
 			"ubus": {
+				"uci": ["get"],
 				"owrtpc": [
 					"capabilities",
 					"edit_snapshot",

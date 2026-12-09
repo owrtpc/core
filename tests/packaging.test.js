@@ -31,6 +31,9 @@ const acl = JSON.parse(read('profiletime/files/usr/share/rpcd/acl.d/owrtpc.json'
 assert.deepEqual(acl.owrtpc.read, acl['luci-app-owrtpc'].read);
 assert.deepEqual(acl.owrtpc.write, acl['luci-app-owrtpc'].write);
 assert.deepEqual(acl.owrtpc.write.uci, ['owrtpc']);
+assert.deepEqual(acl.owrtpc.read.ubus.uci, ['get']);
+assert.deepEqual(acl.owrtpc.read.uci, ['firewall', 'gl-client', 'owrtpc']);
+assert.ok(!Object.hasOwn(acl, 'unauthenticated'));
 assert.ok(acl.owrtpc.read.ubus['luci-rpc'].includes('getHostHints'));
 assert.ok(acl.owrtpc.read.ubus.owrtpc.includes('capabilities'));
 assert.ok(acl.owrtpc.read.ubus.owrtpc.includes('edit_snapshot'));

@@ -80,6 +80,33 @@ never accept an unexpected replacement merely to dismiss the error.
 
 ## Create an account limited to ProfileTime
 
+**The app does not require the router administrator account.** An administrator
+sets up a dedicated rpcd API account once; the app then signs in with that
+account's own username/password over HTTPS. It does not need an SSH/Unix login.
+The scoped account reads require ProfileTime **0.5.1 or later**: older packages
+omit the HTTP UCI read-method grant and can reject these accounts even when
+their per-configuration read permissions are set correctly.
+
+| Account permissions | App behavior |
+| --- | --- |
+| No ProfileTime read grant | Access denied, even if the password is correct |
+| ProfileTime read grant only | View profiles, schedules, usage and device discovery; mutation controls are hidden |
+| ProfileTime read and write grants | Manage ProfileTime according to the installed API capabilities; includes deletion and full ProfileTime reset permission |
+
+These roles cover all ProfileTime profiles; there is no per-child/profile login
+isolation. Read access includes the documented configuration/discovery data;
+it is not access to router login secrets. Write access is scoped to ProfileTime,
+not general network or firewall administration. The router enforces ACLs on
+each API request; hiding buttons in the app is an additional usability measure.
+Sign in again after changing grants. Custom ACLs may be more restrictive and
+individual requests can still be denied; the app does not elevate privileges.
+
+HTTPS first verifies the router identity and encrypts the connection. The
+username/password then establishes the account's permissions. Neither the VPN
+nor accepting a certificate grants access to the API. An HTTPS certificate is
+separate from SSH host keys and app/package signing certificates. ProfileTime
+does not operate a certificate authority for users' routers.
+
 Use a separate rpcd login instead of sharing the router administrator password.
 This account is for the mobile API and does not require a Unix/SSH account.
 Generate a unique password in a password manager. On a trusted system with

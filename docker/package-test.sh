@@ -91,6 +91,21 @@ else
 		echo 'FAIL: frontend installed without backend' >&2; exit 1
 	fi
 fi
+snapshot_exposure() {
+	netstat -lntu | awk 'NR > 2 { print $1, $4 }' | LC_ALL=C sort > "$1.listeners"
+	{
+		for config in uhttpd rpcd network; do
+			if [ -e "/etc/config/$config" ]; then
+				sha256sum "/etc/config/$config"
+			else
+				printf 'absent /etc/config/%s\n' "$config"
+			fi
+		done
+	} > "$1.configs"
+}
+if [ "$mode" = clean ] || [ "$mode" = headless ]; then
+	snapshot_exposure /tmp/owrtpc-exposure-before
+fi
 if [ "$mode" = split-upgrade ] || [ "$mode" = rename-upgrade ]; then
 	apk --allow-untrusted --simulate add '!owrtpc' '!luci-app-owrtpc' "$backend" "$frontend"
 	apk --allow-untrusted add '!owrtpc' '!luci-app-owrtpc' "$backend" "$frontend"
@@ -159,6 +174,12 @@ owrtpcctl validate | grep -qx OK
 nft delete table inet owrtpc
 /usr/share/owrtpc/firewall.include
 nft list table inet owrtpc >/dev/null
+if [ "$mode" = clean ] || [ "$mode" = headless ]; then
+	snapshot_exposure /tmp/owrtpc-exposure-after
+	cmp /tmp/owrtpc-exposure-before.listeners /tmp/owrtpc-exposure-after.listeners
+	cmp /tmp/owrtpc-exposure-before.configs /tmp/owrtpc-exposure-after.configs
+	echo 'PASS: backend installation/start adds no TCP/UDP listener or web/login/network configuration changes'
+fi
 printf '456\n' > /tmp/owrtpc/device-02AABBCCDDEF.used
 status=$(ubus call owrtpc status)
 printf '%s\n' "$status" | grep -q profiles
@@ -296,6 +317,10 @@ uci set rpcd.reset_reader=login
 uci set rpcd.reset_reader.username=owrtpc-reader
 uci set rpcd.reset_reader.password='$p$root'
 uci add_list rpcd.reset_reader.read=owrtpc
+uci set rpcd.audit_denied=login
+uci set rpcd.audit_denied.username=owrtpc-no-access
+uci set rpcd.audit_denied.password='$p$root'
+uci add_list rpcd.audit_denied.read=unauthenticated
 uci commit rpcd
 /etc/init.d/rpcd restart
 ubus -t 30 wait_for session owrtpc

@@ -6,6 +6,24 @@ project intends to follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-09
+
+### Fixed
+
+- Allow the scoped `uci.get` HTTP RPC method needed by dedicated ProfileTime
+  accounts. Preserve the existing configuration read allowlist and separation
+  between read-only and write-capable access. Administrator access is unchanged.
+- Verify that anonymous, invalid, expired and unprivileged sessions cannot read
+  ProfileTime data or invoke controls. Restricted accounts cannot read login
+  configuration or change general network/firewall configuration.
+
+### Documentation
+
+- Explain dedicated API accounts, read-only and management roles, and the
+  difference between router authentication and HTTPS certificate verification.
+- Test that backend installation/startup adds no TCP/UDP listener or changes to
+  web-server, login or network configuration in clean/headless environments.
+
 ## [0.5.0] - 2026-12-07
 
 ### Added
