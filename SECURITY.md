@@ -2,12 +2,13 @@
 
 ## Supported versions
 
-ProfileTime is early-stage software with a public v0.1.0 core release. Security fixes
+ProfileTime is early-stage software; check the current core release below. Security fixes
 are developed on `main` and distributed in subsequent releases; there is no
 long-term support or backport commitment for older releases. Check the
 [release notes](https://github.com/owrtpc/core/releases) for available fixes.
-The mobile repository currently publishes source releases without installable
-public app artifacts. See [the release roadmap](docs/ROADMAP.md).
+The mobile app source repository is private. Public app launch is pending;
+see [mobile support](https://github.com/owrtpc/mobile-support) and
+[the release roadmap](docs/ROADMAP.md).
 
 The [release security and OpenWrt review](docs/RELEASE_REVIEW.md) records the
 current audit scope, automated checks and remaining physical acceptance gates.

@@ -1,0 +1,7 @@
+ProfileTime Core
+Copyright 2026 Fabrizio Pellegrini and contributors.
+
+The backend and optional LuCI interface in release 0.5.2 and later are
+licensed under GPL-3.0-or-later. See LICENSE and the package SPDX metadata.
+Earlier distributions under Apache-2.0 retain the rights granted by that licence.
+OpenWrt, LuCI and other dependencies are separate projects with their own licences.

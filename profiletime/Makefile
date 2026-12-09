@@ -3,9 +3,10 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=profiletime
-PKG_VERSION:=0.5.1
+PKG_VERSION:=0.5.2
 PKG_RELEASE:=1
 PKG_LICENSE:=GPL-3.0-or-later
+PKG_LICENSE_FILES:=LICENSE
 PKG_MAINTAINER:=Fabrizio Pellegrini <desmofab@gmail.com>
 
 include $(INCLUDE_DIR)/package.mk
@@ -60,6 +61,8 @@ define Package/profiletime/install
 	$(INSTALL_DIR) $(1)/usr/share/owrtpc/defaults
 	$(INSTALL_DATA) ./files/etc/config/owrtpc $(1)/usr/share/owrtpc/defaults/owrtpc
 	$(INSTALL_DATA) ./files/usr/share/rpcd/acl.d/owrtpc.json $(1)/usr/share/rpcd/acl.d/
+	$(INSTALL_DIR) $(1)/usr/share/licenses/profiletime
+	$(INSTALL_DATA) ./LICENSE $(1)/usr/share/licenses/profiletime/LICENSE
 endef
 
 define Package/profiletime/postinst

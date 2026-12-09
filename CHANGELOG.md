@@ -6,9 +6,16 @@ project intends to follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.5.2] - 2026-12-09
+
 ### Changed
 
-- License the backend and LuCI interface under GPL-3.0-or-later.
+- Distribute the backend and LuCI interface under GPL-3.0-or-later, with the
+  complete licence included in both APKs and updated SPDX/package metadata.
+  Earlier Apache-2.0 distributions retain their existing rights.
+- Integrate the public documentation/licensing branches and link public mobile
+  support. Runtime behavior is unchanged from 0.5.1.
+
 
 ## [0.5.1] - 2026-12-09
 

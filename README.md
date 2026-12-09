@@ -158,7 +158,7 @@ security issues according to [SECURITY.md](SECURITY.md), not in a public issue.
 
 ## License
 
-Profile Time Core, including the backend and LuCI interface, is licensed under
+ProfileTime Core, including the backend and LuCI interface, is licensed under
 the [GNU General Public License, version 3](LICENSE), or (at your option) any
 later version. Earlier releases distributed under Apache-2.0 retain that license.
 
@@ -170,3 +170,6 @@ See [OpenWrt](https://openwrt.org) and its [trademark policy](https://openwrt.or
 ProfileTime is the product name. “For **OpenWrt**” describes router compatibility.
 
 See the [ProfileTime website](https://profiletime.oddanvil.studio).
+For Android/iOS guides, privacy, screenshots and issues, use
+[public mobile support](https://github.com/owrtpc/mobile-support).
+The mobile app requires the router core; the core works without the app.

@@ -123,6 +123,7 @@ fi
 apk info --who-owns /usr/sbin/owrtpcctl | grep -q 'profiletime-'
 apk info --who-owns /usr/libexec/rpcd/owrtpc | grep -q 'profiletime-'
 apk info --who-owns /usr/share/rpcd/acl.d/owrtpc.json | grep -q 'profiletime-'
+cmp /usr/share/licenses/profiletime/LICENSE /project/LICENSE
 grep -qx '/etc/config/owrtpc' /lib/apk/packages/profiletime.conffiles
 grep -qx '/etc/owrtpc/state/' /lib/upgrade/keep.d/profiletime
 if [ "$mode" = rename-upgrade ]; then
@@ -246,6 +247,7 @@ if [ "$mode" != headless ]; then
 	fi
 	ubus -t 30 wait_for session owrtpc luci-rpc
 	apk info --who-owns /www/luci-static/resources/view/owrtpc/profiles-v2.js | grep -q luci-app-profiletime
+	cmp /usr/share/licenses/luci-app-profiletime/LICENSE /project/LICENSE
 	/usr/sbin/uhttpd -f -h /www -x /cgi-bin -u /ubus -p 127.0.0.1:80 &
 	sleep 1
 	# LuCI correctly returns 403 with a login page for anonymous requests.

@@ -22,7 +22,12 @@ function files(dir) {
 	return fs.readdirSync(path.join(root, dir), { recursive: true })
 		.filter(f => fs.statSync(path.join(root, dir, f)).isFile()).sort();
 }
-assert.deepEqual(files('luci-app-profiletime/root'), ['usr/share/luci/menu.d/luci-app-owrtpc.json']);
+assert.deepEqual(files('luci-app-profiletime/root'), ['usr/share/licenses/luci-app-profiletime/LICENSE', 'usr/share/luci/menu.d/luci-app-owrtpc.json']);
+assert.equal(read('profiletime/LICENSE'), read('LICENSE'));
+assert.equal(read('luci-app-profiletime/root/usr/share/licenses/luci-app-profiletime/LICENSE'), read('LICENSE'));
+assert.match(core, /PKG_LICENSE:=GPL-3\.0-or-later/);
+assert.match(ui, /PKG_LICENSE:=GPL-3\.0-or-later/);
+assert.ok(core.includes('$(INSTALL_DATA) ./LICENSE $(1)/usr/share/licenses/profiletime/LICENSE'));
 const backendFiles = files('profiletime/files');
 assert.ok(backendFiles.includes('usr/libexec/rpcd/owrtpc'));
 assert.ok(backendFiles.includes('etc/init.d/owrtpc'));
