@@ -1,9 +1,23 @@
 # Public release roadmap
 
-Updated 2026-09-09. Implementation and release acceptance are separate: a
+Updated 2026-12-09. Implementation and release acceptance are separate: a
 passing CI run or a local signed installation does not close device/store gates.
 
-## Current baseline
+## Current public baseline
+
+- Core and optional LuCI are publicly released as [ProfileTime 0.5.2](https://github.com/owrtpc/core/releases/tag/v0.5.2), under GPL-3.0-or-later, with signed packages, checksums and source provenance.
+- The core works independently of the companion app. The app requires a compatible core installed on the router.
+- Mobile source is private. Public setup, HTTPS/certificate pairing, account permissions, VPN guidance, screenshots and issue reporting are in [mobile-support](https://github.com/owrtpc/mobile-support). Use its [public roadmap](https://github.com/owrtpc/mobile-support/blob/main/docs/ROADMAP.md) for app launch status.
+- The app has not launched on either store. Terms/licensing approval, language review, store declarations and physical-device acceptance remain separate gates.
+- Earlier release pages and binary attachments were removed after the GPL release; historical tags and commits remain. Existing grants in earlier distributions are unchanged.
+
+## Historical roadmap snapshot — 2026-09-09
+
+The entries below preserve the earlier milestone record. Repository visibility,
+release availability and mobile tracker links reflect that historical snapshot;
+use the current public baseline above for downloads and support.
+
+### Baseline recorded in September
 
 - Both `owrtpc/core` and `owrtpc/mobile` are public.
 - The public core release is [v0.1.0](https://github.com/owrtpc/core/releases/tag/v0.1.0).

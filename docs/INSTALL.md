@@ -27,8 +27,8 @@ once on the router (never copy the private signing key):
 cp /tmp/owrtpc-release.pem /etc/apk/keys/owrtpc-release.pem
 chmod 0644 /etc/apk/keys/owrtpc-release.pem
 apk update
-apk verify /tmp/profiletime-0.5.0-r1.apk
-apk verify /tmp/luci-app-profiletime-0.5.0-r1.apk
+apk verify /tmp/profiletime-0.5.2-r1.apk
+apk verify /tmp/luci-app-profiletime-0.5.2-r1.apk
 ```
 
 The public key is `keys/owrtpc-release.pem` in `owrtpc/core`. The split does not
@@ -39,9 +39,9 @@ or distributed as releases.
 ## Clean installation
 
 ```sh
-apk add /tmp/profiletime-0.5.0-r1.apk
+apk add /tmp/profiletime-0.5.2-r1.apk
 # Optional:
-apk add /tmp/luci-app-profiletime-0.5.0-r1.apk
+apk add /tmp/luci-app-profiletime-0.5.2-r1.apk
 ```
 
 For a backend-only installation, stop after the first command. Local CLI and
@@ -54,9 +54,9 @@ including flow-offloading requirements and the core/mobile compatibility table.
 
 After trusting the release public key, open **System > Software** (called
 **Package Manager** on some LuCI versions), select **Upload Package**, and
-upload `profiletime-0.5.0-r1.apk`. Wait for successful installation and
+upload `profiletime-0.5.2-r1.apk`. Wait for successful installation and
 resolution of its dependencies. Then upload
-`luci-app-profiletime-0.5.0-r1.apk` in a second operation. Refresh LuCI and
+`luci-app-profiletime-0.5.2-r1.apk` in a second operation. Refresh LuCI and
 open **Services > ProfileTime**.
 
 Uploading the UI alone does not provide the local backend APK: it cannot be
@@ -82,9 +82,9 @@ monolith procedure below instead.
 
    ```sh
    apk --simulate add '!owrtpc' '!luci-app-owrtpc' \
-     /tmp/profiletime-0.5.0-r1.apk /tmp/luci-app-profiletime-0.5.0-r1.apk
+     /tmp/profiletime-0.5.2-r1.apk /tmp/luci-app-profiletime-0.5.2-r1.apk
    apk add '!owrtpc' '!luci-app-owrtpc' \
-     /tmp/profiletime-0.5.0-r1.apk /tmp/luci-app-profiletime-0.5.0-r1.apk
+     /tmp/profiletime-0.5.2-r1.apk /tmp/luci-app-profiletime-0.5.2-r1.apk
    ```
 
    For a backend-only installation, omit the `luci-app-profiletime` APK from
