@@ -121,8 +121,60 @@ In LuCI, open **System > Software**, update the package list and search for
 Install `profiletime` first, then optionally `luci-app-profiletime` for the
 web interface. See the [installation guide](docs/INSTALL.md) for LuCI, SSH and
 updates.
-See [development instructions](docs/DEVELOPMENT.md) for SDK builds, and the
-[shared API contract](docs/API.md) for client dependencies and permissions.
+See [development instructions](docs/DEVELOPMENT.md) for SDK builds.
+
+## Use ProfileTime over SSH
+
+After installing the core, open an SSH session on the router as an administrator.
+Use the CLI for local diagnostics and `ubus` to read or change profiles.
+
+```sh
+owrtpcctl status
+owrtpcctl diagnostics
+ubus call owrtpc status
+```
+
+To create a profile, get the current configuration revision and include it in
+the request. This example sets daily limits of 60 minutes Monday–Thursday and
+90 minutes Friday–Sunday, with no bedtime windows. The empty `devices` array
+creates a profile without devices. To assign a test device, put its unassigned
+MAC address in the array as a JSON string.
+
+```sh
+revision=$(ubus call owrtpc edit_snapshot | jsonfilter -e '@.revision')
+ubus call owrtpc profile_create "$(cat <<EOF
+{
+  "expected_revision": "$revision",
+  "name": "Oliver",
+  "enabled": true,
+  "mon_thu_daily_minutes": 60,
+  "fri_sun_daily_minutes": 90,
+  "sun_thu_bedtime_start": "",
+  "sun_thu_bedtime_end": "",
+  "fri_sat_bedtime_start": "",
+  "fri_sat_bedtime_end": "",
+  "activity_threshold_bytes": 0,
+  "devices": []
+}
+EOF
+)"
+```
+
+Check for `"success": true` and copy the returned `section` ID. If you get
+`conflicting_edit`, read a fresh snapshot and review it before trying again.
+If the connection drops during creation, check the profile list before retrying.
+
+To pause or resume a profile, replace `SECTION_ID` with that ID. A pause blocks
+internet access for devices assigned to the profile. Resuming clears the manual
+pause, with time limits and scheduled pauses still in effect.
+
+```sh
+ubus call owrtpc set_block '{"profile":"SECTION_ID","blocked":true}'
+ubus call owrtpc set_block '{"profile":"SECTION_ID","blocked":false}'
+ubus call owrtpc status
+```
+
+See the [router API reference](docs/API.md) for methods, payloads and permissions.
 
 ## Project status
 
