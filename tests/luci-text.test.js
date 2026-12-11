@@ -56,7 +56,7 @@ const api = new Function('view', 'form', 'uci', 'rpc', 'ui', 'devices', 'L', 'E'
 	{ addEventListener(name, callback) { events[name] = callback; } }
 );
 (async () => {
-	await api.page.render([{}, {}, { profiles: [] }, {}, {}, null, true, { backend_version: payload }]);
+	await api.page.render([{}, {}, { profiles: [] }, {}, true, { backend_version: payload }]);
 	const deviceRows = options.device.textvalue('test');
 	assert.ok(JSON.stringify(deviceRows).includes(payload.replaceAll('"', '\\"')));
 	// DynamicList's selected-item span can receive the choice label directly.

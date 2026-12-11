@@ -6,6 +6,12 @@ project intends to follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- Discover devices through the ProfileTime core on stock OpenWrt, even without
+  the LuCI RPC module. Prefer configured names to DHCP client names and keep
+  the MAC visible in the device list.
+
 ## [0.5.2] - 2026-12-09
 
 ### Changed

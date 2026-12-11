@@ -10,10 +10,10 @@ filter is provided by this API.
 
 | API | Operations | Provider |
 | --- | --- | --- |
-| `owrtpc` | `capabilities`, `status`, `edit_snapshot`, `profile_apply`, `profile_create`, `profile_delete`, `validate`, `refresh`, `set_enabled`, `set_block`, `add_time`, `reset` | `owrtpc` executable rpcd plugin |
+| `owrtpc` | `capabilities`, `status`, `devices`, `edit_snapshot`, `profile_apply`, `profile_create`, `profile_delete`, `validate`, `refresh`, `set_enabled`, `set_block`, `add_time`, `reset` | `owrtpc` executable rpcd plugin |
 | `uci` | profile/config reads and staged edits, apply/confirm | `rpcd` |
 | `session` | login, access checks, logout | `rpcd` |
-| `luci-rpc` | `getHostHints`, `getDHCPLeases` | `rpcd-mod-luci` |
+| `luci-rpc` (legacy discovery) | `getHostHints`, `getDHCPLeases` | Optional `rpcd-mod-luci` |
 
 `rpcd` loads shell plugins from `/usr/libexec/rpcd` itself; `rpcd-mod-file` is
 not required for that mechanism. `jshn` provides JSON construction and parsing.
@@ -22,19 +22,28 @@ dependencies. Standard OpenWrt base-files/BusyBox provide the shell, config
 helpers and common utilities. No `luci-base`, web dispatcher or JS package is
 needed by the backend.
 
-Host hints include standard OpenWrt configured DHCP names and discovered
-addresses. DHCP leases and the configured profile MACs complete the device
-list, including offline devices. LuCI's existing merge/search code stays in the
-UI. Optional aliases can be read from UCI `gl-client` when present; that vendor
-package is not a dependency and missing data must be tolerated. The mobile app
-must use the same sources and precedence (alias, host hints, leases, MAC), not
-assume GL.iNet firmware. No new discovery algorithm is introduced here.
+## Device discovery
+
+With the `device-discovery-api` capability, use the read-only `owrtpc.devices`
+method. On the router, the same data is available with `owrtpcctl devices`.
+The core reads standard OpenWrt DHCP reservations, live dnsmasq/odhcpd leases
+and network neighbours, and includes MACs assigned to profiles even when
+those devices are offline. An administrator-configured DHCP name takes
+precedence over a DHCP client name. No UI, vendor configuration or LuCI
+RPC module is required.
+
+The response is a `devices` object keyed by canonical uppercase MAC address.
+Each entry contains its `mac` and the arrays `ipaddrs` and `ip6addrs`. A `name`
+is included when known. Clients display the MAC even with a name. IPv6
+leases without an identifiable MAC are skipped rather than guessed. Older
+mobile clients can still use the legacy RPC calls on systems that provide them.
+
 
 ## Permissions and configuration
 
 `/usr/share/rpcd/acl.d/owrtpc.json` belongs to the backend. The stable grant is
 `owrtpc`, with read-only `owrtpc` capabilities/status/validation, discovery and
-UCI reads for `owrtpc`, `firewall`, and optional `gl-client`. Its write grant
+UCI reads for `owrtpc` and `firewall`. Its write grant
 permits the existing quick actions and UCI changes **only to `owrtpc`**, never
 firewall or vendor configuration writes.
 
@@ -57,13 +66,14 @@ response is:
 {
   "api": "owrtpc-mobile",
   "major": 1,
-  "minor": 7,
+  "minor": 8,
   "backend_version": "development",
   "features": [
     "profiles.read",
     "profiles.write",
     "quick-actions",
     "device-discovery",
+    "device-discovery-api",
     "uci-apply-confirm",
     "schedule-periods",
     "device-usage",

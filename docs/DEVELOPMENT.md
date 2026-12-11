@@ -13,8 +13,8 @@ git ls-remote origin refs/heads/main
 
 Keep backend and LuCI together. The `owrtpc/mobile` client uses a separate
 repository and a pinned Docker-first Flutter toolchain; its platform spike can
-advance without adding mobile SDKs to this core repository. No standalone LuCI
-repository or official feed submission is planned.
+advance without adding mobile SDKs to this core repository. The proposed
+OpenWrt catalogue submissions are tracked in [UPSTREAM.md](UPSTREAM.md).
 
 ## Buildroot / SDK conventions
 
@@ -33,9 +33,9 @@ make menuconfig
 make package/profiletime/compile package/luci-app-profiletime/compile V=s
 ```
 
-The standalone discovery dependency `rpcd-mod-luci` is in the LuCI *source
-feed*, but does not require its web interface. Install the source definitions
-from the pinned SDK feeds even when building backend alone.
+The backend provides its own discovery API using standard OpenWrt sources.
+LuCI is an optional presentation package. Headless regression tests remove
+both the LuCI interface and the legacy discovery module.
 
 For the existing local Docker SDK (`owrtpc-sdk-25.12.5` volume and
 `owrtpc-sdk-builder:25.12.5` image), run `scripts/setup-sdk.sh` from the SDK root

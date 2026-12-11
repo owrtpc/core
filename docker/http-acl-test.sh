@@ -28,7 +28,7 @@ no_access=$(ubus call session login '{"username":"owrtpc-no-access","password":"
 expired=$(ubus call session create '{}' | jsonfilter -e '@.ubus_rpc_session')
 [ -n "$expired" ]
 ubus call session destroy "{\"ubus_rpc_session\":\"$expired\"}"
-for operation in owrtpc:capabilities owrtpc:status owrtpc:edit_snapshot owrtpc:validate luci-rpc:getHostHints luci-rpc:getDHCPLeases uci:get; do
+for operation in owrtpc:capabilities owrtpc:status owrtpc:edit_snapshot owrtpc:validate owrtpc:devices uci:get; do
     object=${operation%:*}
     method=${operation#*:}
     arguments='{}'

@@ -31,9 +31,13 @@ ubus -t 30 wait_for service
 ubus -t 30 wait_for session
 if [ "$mode" = headless ]; then
 	# Pin actual backend dependencies, then remove all of LuCI.
-	apk add rpcd rpcd-mod-luci firewall4 nftables-json jshn jsonfilter uci ubus
+	apk add rpcd firewall4 nftables-json jshn jsonfilter uci ubus ucode ucode-mod-fs ucode-mod-uci
 	apk del --rdepends luci-base
-	! apk info -e luci-base
+	if apk info -e rpcd-mod-luci; then apk del --rdepends rpcd-mod-luci; fi
+	if apk info -e rpcd-mod-luci || apk info -e luci-base; then
+		echo "FAIL: headless fixture still has a LuCI package" >&2
+		exit 1
+	fi
 	[ ! -e /www/luci-static/resources/luci.js ]
 fi
 if [ "$mode" = upgrade ] || [ "$mode" = split-upgrade ] || [ "$mode" = rename-upgrade ]; then
@@ -169,7 +173,7 @@ uci add_list owrtpc.package_details.device=02:AA:BB:CC:DD:EF
 uci commit owrtpc
 /etc/init.d/owrtpc restart
 /etc/init.d/rpcd restart
-ubus -t 30 wait_for owrtpc luci-rpc session
+ubus -t 30 wait_for owrtpc session
 owrtpcctl validate | grep -qx OK
 [ -x /usr/share/owrtpc/firewall.include ]
 nft delete table inet owrtpc
@@ -189,7 +193,7 @@ printf '%s\n' "$status" | grep -q '"used_seconds": 456'
 capabilities=$(ubus call owrtpc capabilities)
 printf '%s\n' "$capabilities" | jsonfilter -e '@.api' | grep -qx owrtpc-mobile
 printf '%s\n' "$capabilities" | jsonfilter -e '@.major' | grep -qx 1
-printf '%s\n' "$capabilities" | jsonfilter -e '@.minor' | grep -qx 7
+printf '%s\n' "$capabilities" | jsonfilter -e '@.minor' | grep -qx 8
 [ "$(printf '%s\n' "$capabilities" | jsonfilter -e '@.backend_version')" = "$version-r$release" ]
 printf '%s\n' "$capabilities" | jsonfilter -e '@.features[*]' | grep -qx profiles.read
 printf '%s\n' "$capabilities" | jsonfilter -e '@.features[*]' | grep -qx profiles.write
@@ -202,14 +206,60 @@ printf '%s\n' "$capabilities" | jsonfilter -e '@.features[*]' | grep -qx profile
 printf '%s\n' "$capabilities" | jsonfilter -e '@.features[*]' | grep -qx profile-create-transaction
 printf '%s\n' "$capabilities" | jsonfilter -e '@.router_date' | grep -Eq '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
 printf '%s\n' "$capabilities" | jsonfilter -e '@.router_timezone' | grep -q .
-ubus call luci-rpc getDHCPLeases | grep -q dhcp_leases
 # Discovery must return data, not merely a registered empty object.
 uci set dhcp.package_test=host
 uci set dhcp.package_test.name=owrtpc-discovery-test
 uci set dhcp.package_test.mac=02:AA:BB:CC:DD:EE
 uci set dhcp.package_test.ip=192.168.1.99
+uci set dhcp.profiletime_test_dns=dnsmasq
+uci set dhcp.profiletime_test_dns.leasefile=/tmp/profiletime-test.leases
 uci commit dhcp
-ubus call luci-rpc getHostHints | grep -q owrtpc-discovery-test
+cat > /tmp/profiletime-test.leases <<'EOF'
+0 02:AA:BB:CC:DD:EE 192.168.1.98 ignored-client-name *
+0 02:aa:bb:cc:dd:ed 192.168.1.97 client-name *
+0 02:aa:bb:cc:dd:ec 192.168.1.96 * *
+1 02:aa:bb:cc:dd:eb 192.168.1.95 expired-client *
+EOF
+# Simulate a bound IPv6 lease in the standard odhcpd response format.
+# This container does not start odhcpd or connect to a real LAN.
+cat > /usr/libexec/rpcd/dhcp <<'EOF'
+#!/bin/sh
+case "$1:$2" in
+    list:) echo '{"ipv4leases":{},"ipv6leases":{}}' ;;
+    call:ipv4leases) echo '{"interface":{}}' ;;
+    call:ipv6leases) echo '{"interface":{"lan":{"device":"eth0","leases":[{"duid":"0003000102aabbccdde9","flags":["bound"],"hostname":"ipv6-client","ipv6-addr":[{"address":"fd00::9"}]},{"duid":"0004000102aabbccdde8","flags":["bound"],"hostname":"no-known-mac","ipv6-addr":[{"address":"fd00::8"}]}]}}}' ;;
+esac
+EOF
+chmod 0755 /usr/libexec/rpcd/dhcp
+/etc/init.d/rpcd restart
+ubus -t 30 wait_for owrtpc dhcp session
+
+discovery=$(ubus call owrtpc devices)
+device_field() {
+	printf '%s\n' "$discovery" | jsonfilter -e "@.devices['$1'].$2"
+}
+[ "$(device_field 02:AA:BB:CC:DD:EE mac)" = 02:AA:BB:CC:DD:EE ]
+[ "$(device_field 02:AA:BB:CC:DD:EE name)" = owrtpc-discovery-test ]
+[ "$(device_field 02:AA:BB:CC:DD:EE 'ipaddrs[1]')" = 192.168.1.98 ]
+[ "$(device_field 02:AA:BB:CC:DD:ED name)" = client-name ]
+[ "$(device_field 02:AA:BB:CC:DD:EC mac)" = 02:AA:BB:CC:DD:EC ]
+[ -z "$(device_field 02:AA:BB:CC:DD:EC name)" ]
+[ -z "$(device_field 02:AA:BB:CC:DD:EB mac)" ]
+[ "$(device_field 02:AA:BB:CC:DD:EF mac)" = 02:AA:BB:CC:DD:EF ]
+[ "$(device_field 02:AA:BB:CC:DD:E9 name)" = ipv6-client ]
+[ "$(device_field 02:AA:BB:CC:DD:E9 'ip6addrs[0]')" = fd00::9 ]
+if printf '%s\n' "$discovery" | grep -q no-known-mac; then
+	echo "FAIL: discovery returned a device without a known MAC" >&2
+	exit 1
+fi
+owrtpcctl devices | grep -q owrtpc-discovery-test
+if [ "$mode" = headless ]; then
+	if apk info -e rpcd-mod-luci || ubus -S list luci-rpc | grep -qx luci-rpc; then
+		echo "FAIL: discovery required the legacy LuCI RPC module" >&2
+		exit 1
+	fi
+fi
+echo 'PASS: device discovery returns static and DHCPv4/v6 names and MACs; expired or unidentifiable leases ignored'
 # Authenticate a restricted client with only the backend grant.
 uci set rpcd.package_test=login
 uci set rpcd.package_test.username=owrtpc-test
@@ -219,7 +269,7 @@ uci add_list rpcd.package_test.read=owrtpc
 uci add_list rpcd.package_test.write=owrtpc
 uci commit rpcd
 /etc/init.d/rpcd restart
-ubus -t 30 wait_for owrtpc luci-rpc session
+ubus -t 30 wait_for owrtpc session
 session=$(ubus call session login '{"username":"owrtpc-test","password":"owrtpc"}' | jsonfilter -e '@.ubus_rpc_session')
 [ -n "$session" ]
 check_access() {
@@ -235,7 +285,7 @@ check_access ubus owrtpc profiles_reorder
 check_access ubus owrtpc profile_delete
 check_access ubus owrtpc set_block
 check_access ubus owrtpc reset
-check_access ubus luci-rpc getHostHints
+check_access ubus owrtpc devices
 check_access uci owrtpc write
 if check_access uci firewall write; then
 	echo 'FAIL: backend ACL grants firewall writes' >&2; exit 1
@@ -245,7 +295,7 @@ if [ "$mode" != headless ]; then
 	if ! apk info -e luci-app-profiletime; then
 		apk --allow-untrusted add "$frontend"
 	fi
-	ubus -t 30 wait_for session owrtpc luci-rpc
+	ubus -t 30 wait_for session owrtpc
 	apk info --who-owns /www/luci-static/resources/view/owrtpc/profiles-v2.js | grep -q luci-app-profiletime
 	cmp /usr/share/licenses/luci-app-profiletime/LICENSE /project/LICENSE
 	/usr/sbin/uhttpd -f -h /www -x /cgi-bin -u /ubus -p 127.0.0.1:80 &
@@ -265,13 +315,13 @@ if [ "$mode" != headless ]; then
 	[ ! -e /www/luci-static/resources/view/owrtpc/profiles-v2.js ]
 	apk info -e profiletime
 	/etc/init.d/rpcd restart
-	ubus -t 30 wait_for owrtpc luci-rpc session
+	ubus -t 30 wait_for owrtpc session
 	ubus call owrtpc status | grep -q profiles
-	ubus call luci-rpc getHostHints | grep -q owrtpc-discovery-test
+	ubus call owrtpc devices | grep -q owrtpc-discovery-test
 	# A fresh login, after rpcd reload, must still receive backend permissions.
 	session=$(ubus call session login '{"username":"owrtpc-test","password":"owrtpc"}' | jsonfilter -e '@.ubus_rpc_session')
 	check_access ubus owrtpc set_block
-	check_access ubus luci-rpc getHostHints
+	check_access ubus owrtpc devices
 	check_access uci owrtpc write
 	sh /project/docker/policy-test.sh
 fi

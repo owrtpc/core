@@ -55,7 +55,7 @@ function harness({ writable = true, changes = {}, response = { success: true }, 
 	assert.equal(denied.modal, null, 'read-only users cannot open reset');
 	assert.equal(denied.calls.length, 0);
 	for (const access of [true, false, null]) {
-		const rendered = await denied.page.render([{}, {}, { profiles: [] }, {}, {}, null, access,
+		const rendered = await denied.page.render([{}, {}, { profiles: [] }, {}, access,
 			{ backend_version: '0.1.0-r1' }]);
 		const nodes = descendants(rendered);
 		const button = nodes.find(node => node.tag === 'button' && node.children === 'Reset all ProfileTime data');

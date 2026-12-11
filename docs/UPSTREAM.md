@@ -18,8 +18,8 @@ of a router package does not approve its companion app for either store.
 
 1. Resolve naming before choosing permanent public package and app identities.
 2. Confirm source-feed placement and dependencies. The normal candidate split is
-   backend in `openwrt/packages`, web interface in `openwrt/luci`; ProfileTime has the
-   dependency issue below, so this placement is not yet submission-ready.
+   backend in `openwrt/packages`, web interface in `openwrt/luci`. Verify that the candidate works with the
+   backend installed alone before submitting the pair.
 3. Prepare focused pull requests against the development branches, following the
    target repository's current contribution rules. Declare licence, maintainer,
    dependencies and immutable source revision; provide SDK build/runtime evidence
@@ -37,25 +37,17 @@ No upstream PR or message to OpenWrt maintainers has been sent. Feed inclusion
 can proceed separately from our independently distributed V1 once our release
 gates pass; it is not a prerequisite for that distribution channel.
 
-## OWRTPC-specific dependency decision
+## ProfileTime dependency decision
 
-`profiletime/Makefile` currently depends on `rpcd-mod-luci`, provided by the LuCI source
-feed. The `openwrt/packages` contribution rules permit dependencies only on the
-OpenWrt core packages or that packages feed. Our external SDK build includes
-LuCI and passes, but that does not resolve the upstream contribution rule.
+The original 0.5.2 packages used `rpcd-mod-luci` for device names. Its feed
+placement prevented submitting that backend as-is to `openwrt/packages`.
+The replacement discovery API collects names from standard OpenWrt DHCP
+configuration and leases and keeps the MAC available for every device.
 
-The LuCI UI and mobile device discovery use `luci-rpc` host hints/DHCP leases;
-removing the dependency declaration alone would risk breaking discovery.
-Before preparing the submission, evaluate either:
-
-- removing the backend's cross-feed requirement with a supported discovery API
-  and compatibility tests, preserving both LuCI and mobile behavior; or
-- proposing a coherent placement in the LuCI feed to its maintainers, including
-  the headless backend use case. Maintainer agreement is still required.
-
-Do not change dependencies simply to make a packaging check pass. Preserve the
-optional LuCI installation, restricted ACLs, UCI transactions and local-only
-control model while resolving this choice.
+Prepare the backend for `openwrt/packages` and the optional interface for
+`openwrt/luci` once the independent core and migration have passed validation.
+The LuCI submission then depends on the backend submission. The earlier
+candidate that co-located both packages is a historical draft.
 
 ## Other preparation checks
 

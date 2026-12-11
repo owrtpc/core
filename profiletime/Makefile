@@ -4,7 +4,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=profiletime
 PKG_VERSION:=0.5.2
-PKG_RELEASE:=1
+PKG_RELEASE:=2
 PKG_LICENSE:=GPL-3.0-or-later
 PKG_LICENSE_FILES:=LICENSE
 PKG_MAINTAINER:=Fabrizio Pellegrini <desmofab@gmail.com>
@@ -17,7 +17,7 @@ define Package/profiletime
   TITLE:=ProfileTime parental control service and APIs
   URL:=https://github.com/owrtpc/core
   PKGARCH:=all
-  DEPENDS:=+rpcd +rpcd-mod-luci +firewall4 +nftables-json +jshn +jsonfilter +uci +ubus
+  DEPENDS:=+rpcd +firewall4 +nftables-json +jshn +jsonfilter +uci +ubus +ucode +ucode-mod-fs +ucode-mod-uci
   # Old packages own the same files and must be replaced as a pair.
   EXTRA_DEPENDS:=!owrtpc (<0.5.0), !luci-app-owrtpc (<0.5.0)
 endef
@@ -54,6 +54,7 @@ define Package/profiletime/install
 	$(INSTALL_DIR) $(1)/usr/sbin $(1)/usr/libexec/rpcd
 	$(INSTALL_BIN) ./files/usr/sbin/* $(1)/usr/sbin/
 	$(INSTALL_BIN) ./files/usr/libexec/rpcd/owrtpc $(1)/usr/libexec/rpcd/owrtpc
+	$(INSTALL_BIN) ./files/usr/libexec/owrtpc-devices $(1)/usr/libexec/owrtpc-devices
 	$(INSTALL_BIN) ./files/usr/libexec/owrtpc-reset $(1)/usr/libexec/owrtpc-reset
 	$(INSTALL_DIR) $(1)/usr/share/owrtpc $(1)/usr/share/rpcd/acl.d
 	$(INSTALL_BIN) ./files/usr/share/owrtpc/firewall.include $(1)/usr/share/owrtpc/

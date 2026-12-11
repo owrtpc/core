@@ -9,8 +9,9 @@ ProfileTime is distributed in two packages:
 
 Download the matching signed backend and LuCI packages from the same
 [GitHub release](https://github.com/owrtpc/core/releases). The backend works
-without a web interface. Its `rpcd-mod-luci` dependency provides DHCP leases
-and host hints independently of the LuCI interface.
+without a web interface. The core discovery API introduced with the second
+0.5.2 package revision uses standard OpenWrt configuration and DHCP data.
+Earlier releases obtained device names through the LuCI RPC module.
 
 No ProfileTime feed is configured or published. Package files must be supplied
 locally. OpenWrt's configured feeds must provide their dependencies. Do not use

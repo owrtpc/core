@@ -11,9 +11,9 @@ const ui = read('luci-app-profiletime/Makefile');
 const packageVersion = core.match(/^PKG_VERSION:=(.+)$/m)[1];
 const packageRelease = core.match(/^PKG_RELEASE:=(\d+)$/m)[1];
 assert.match(core, /include \$\(INCLUDE_DIR\)\/package.mk/);
-for (const dep of ['rpcd', 'rpcd-mod-luci', 'firewall4', 'nftables-json', 'jshn', 'jsonfilter', 'uci', 'ubus'])
+for (const dep of ['rpcd', 'firewall4', 'nftables-json', 'jshn', 'jsonfilter', 'uci', 'ubus', 'ucode', 'ucode-mod-fs', 'ucode-mod-uci'])
 	assert.ok(core.match(/^  DEPENDS:=(.*)$/m)[1].split(/\s+/).includes('+' + dep), dep);
-assert.doesNotMatch(core.match(/^  DEPENDS:=(.*)$/m)[1], /\+luci-/);
+assert.doesNotMatch(core.match(/^  DEPENDS:=(.*)$/m)[1], /\+(?:luci-|rpcd-mod-luci)/);
 assert.match(ui, /LUCI_DEPENDS:=\+luci-base \+profiletime/);
 assert.match(core, /EXTRA_DEPENDS:=!owrtpc \(<0\.5\.0\), !luci-app-owrtpc \(<0\.5\.0\)/);
 assert.match(core, /define Package\/profiletime\/preinst/);
@@ -37,10 +37,12 @@ assert.deepEqual(acl.owrtpc.read, acl['luci-app-owrtpc'].read);
 assert.deepEqual(acl.owrtpc.write, acl['luci-app-owrtpc'].write);
 assert.deepEqual(acl.owrtpc.write.uci, ['owrtpc']);
 assert.deepEqual(acl.owrtpc.read.ubus.uci, ['get']);
-assert.deepEqual(acl.owrtpc.read.uci, ['firewall', 'gl-client', 'owrtpc']);
+assert.deepEqual(acl.owrtpc.read.uci, ['firewall', 'owrtpc']);
 assert.ok(!Object.hasOwn(acl, 'unauthenticated'));
 assert.ok(acl.owrtpc.read.ubus['luci-rpc'].includes('getHostHints'));
 assert.ok(acl.owrtpc.read.ubus.owrtpc.includes('capabilities'));
+assert.ok(acl.owrtpc.read.ubus.owrtpc.includes('devices'));
+assert.ok(!acl.owrtpc.write.ubus.owrtpc.includes('devices'));
 assert.ok(acl.owrtpc.read.ubus.owrtpc.includes('edit_snapshot'));
 assert.ok(acl.owrtpc.write.ubus.owrtpc.includes('reset'));
 assert.ok(acl.owrtpc.write.ubus.owrtpc.includes('profile_apply'));
@@ -54,7 +56,7 @@ const rpcPlugin = read('profiletime/files/usr/libexec/rpcd/owrtpc');
 for (const value of [
 	"json_add_string api 'owrtpc-mobile'",
 	'json_add_int major 1',
-	'json_add_int minor 7',
+	'json_add_int minor 8',
 	"json_add_string '' 'profiles.read'",
 	"json_add_string '' 'profiles.write'",
 	"json_add_string '' 'quick-actions'",

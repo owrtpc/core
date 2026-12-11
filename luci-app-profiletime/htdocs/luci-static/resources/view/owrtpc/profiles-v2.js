@@ -15,8 +15,7 @@ var callAddTime = rpc.declare({ object: 'owrtpc', method: 'add_time', params: [ 
 var callRefresh = rpc.declare({ object: 'owrtpc', method: 'refresh', expect: { '': {} } });
 var callFullReset = rpc.declare({ object: 'owrtpc', method: 'reset', params: [ 'confirmation' ], expect: { '': {} } });
 var callResetAccess = rpc.declare({ object: 'session', method: 'access', params: [ 'scope', 'object', 'function' ], expect: { access: false } });
-var callDHCPLeases = rpc.declare({ object: 'luci-rpc', method: 'getDHCPLeases', expect: { '': {} } });
-var callHostHints = rpc.declare({ object: 'luci-rpc', method: 'getHostHints', expect: { '': {} } });
+var callDevices = rpc.declare({ object: 'owrtpc', method: 'devices', expect: { devices: {} } });
 
 function formatDuration(seconds) {
 	seconds = Math.max(0, Number(seconds) || 0);
@@ -228,17 +227,15 @@ return view.extend({
 	load: function() {
 		return Promise.all([
 			uci.load('owrtpc'), uci.load('firewall'), callStatus(),
-			callDHCPLeases().catch(function() { return {}; }),
-			callHostHints().catch(function() { return {}; }),
-			uci.load('gl-client').catch(function() { return null; }),
+			callDevices().catch(function() { return {}; }),
 			callResetAccess('ubus', 'owrtpc', 'reset').catch(function() { return false; }),
 			callCapabilities().catch(function() { return {}; })
 		]);
 	},
 
 	render: function(data) {
-		this.canReset = data[6] === true;
-		var coreVersion = (data[7] || {}).backend_version || '—';
+		this.canReset = data[4] === true;
+		var coreVersion = (data[5] || {}).backend_version || '—';
 		window.setTimeout(showQueuedNotification, 0);
 		document.addEventListener('uci-applied', function() {
 			callRefresh().then(function(result) {
@@ -250,14 +247,7 @@ return view.extend({
 		}, { once: true });
 		var status = {};
 		(data[2].profiles || []).forEach(function(profile) { status[profile.section] = profile; });
-		var leases = (data[3].dhcp_leases || []).concat(data[3].dhcp6_leases || []);
-		var aliases = {};
-		uci.sections('gl-client', 'client').forEach(function(client) {
-			var mac = canonicalMac(client.mac);
-			if (devices.isMacAddress(mac) && client.alias)
-				aliases[mac] = client.alias;
-		});
-		var deviceList = devices.mergeDeviceSources(data[4], leases, configuredDevices(), aliases);
+		var deviceList = devices.mergeDeviceSources(data[3], [], configuredDevices(), {});
 		var deviceMap = {};
 		deviceList.forEach(function(device) { deviceMap[device.mac] = device; });
 		var assignments = {};
