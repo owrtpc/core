@@ -28,8 +28,8 @@ for name in profiletime luci-app-profiletime; do
 	version=$(sed -n 's/^PKG_VERSION:=//p' "$BUILD_WORK/$name/Makefile")
 	release=$(sed -n 's/^PKG_RELEASE:=//p' "$BUILD_WORK/$name/Makefile")
 	case "$version" in ''|*[!a-zA-Z0-9._+~-]*) echo 'Invalid package version' >&2; exit 1 ;; esac
-	case "$release" in ''|*[!0-9]*) echo 'Invalid package release' >&2; exit 1 ;; esac
-	packages="$packages $name-${version}-r${release}.apk"
+	case "$release" in *[!0-9]*) echo 'Invalid package release' >&2; exit 1 ;; esac
+	packages="$packages $name-${version}${release:+-r$release}.apk"
 done
 
 check_overwrite() {

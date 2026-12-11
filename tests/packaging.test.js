@@ -9,7 +9,8 @@ const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 const core = read('profiletime/Makefile');
 const ui = read('luci-app-profiletime/Makefile');
 const packageVersion = core.match(/^PKG_VERSION:=(.+)$/m)[1];
-const packageRelease = core.match(/^PKG_RELEASE:=(\d+)$/m)[1];
+const packageRelease = core.match(/^PKG_RELEASE:=(\d*)$/m)[1];
+const packageLabel = packageRelease ? `${packageVersion}-r${packageRelease}` : packageVersion;
 assert.match(core, /include \$\(INCLUDE_DIR\)\/package.mk/);
 for (const dep of ['rpcd', 'firewall4', 'nftables-json', 'jshn', 'jsonfilter', 'uci', 'ubus', 'ucode', 'ucode-mod-fs', 'ucode-mod-uci'])
 	assert.ok(core.match(/^  DEPENDS:=(.*)$/m)[1].split(/\s+/).includes('+' + dep), dep);
@@ -71,8 +72,8 @@ for (const value of [
 assert.match(rpcPlugin, /json_add_array devices/);
 assert.match(rpcPlugin, /"\$OWRTPCCTL" diagnostics/);
 assert.equal(ui.match(/^PKG_VERSION:=(.+)$/m)[1], packageVersion);
-assert.equal(ui.match(/^PKG_RELEASE:=(\d+)$/m)[1], packageRelease);
-assert.ok(ui.includes(`LUCI_EXTRA_DEPENDS:=profiletime (>=${packageVersion}-r${packageRelease})`));
+assert.equal(ui.match(/^PKG_RELEASE:=(\d*)$/m)[1], packageRelease);
+assert.ok(ui.includes(`LUCI_EXTRA_DEPENDS:=profiletime (>=${packageLabel})`));
 const profileView = read('luci-app-profiletime/htdocs/luci-static/resources/view/owrtpc/profiles-v2.js');
 assert.match(profileView, /method: 'capabilities'/);
 assert.match(profileView, /ProfileTime core version %s/);

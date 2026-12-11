@@ -3,8 +3,8 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=profiletime
-PKG_VERSION:=0.5.2
-PKG_RELEASE:=2
+PKG_VERSION:=0.5.3
+PKG_RELEASE:=
 PKG_LICENSE:=GPL-3.0-or-later
 PKG_LICENSE_FILES:=LICENSE
 PKG_MAINTAINER:=Fabrizio Pellegrini <desmofab@gmail.com>

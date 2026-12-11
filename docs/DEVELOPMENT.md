@@ -103,8 +103,9 @@ Never commit or rotate it as part of the package split.
 
 Required order:
 
-1. Increment `PKG_RELEASE` in both Makefiles for a package revision, or reset
-   it to 1 when `PKG_VERSION` changes, and update `CHANGELOG.md`. Never reuse
+1. For a new `PKG_VERSION`, leave `PKG_RELEASE` empty in both Makefiles to
+   publish without a suffix. For a change to the packaging alone, set
+   `PKG_RELEASE` to 1 or increment it if set. Update `CHANGELOG.md`. Never reuse
    an already distributed version. r22 is the first split release.
 2. Run source tests, build ephemeral test APKs and pass the Docker lifecycle
    suite including migration from the historical package.

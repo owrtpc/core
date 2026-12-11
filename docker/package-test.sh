@@ -5,8 +5,9 @@ set -eu
 mode=$1
 version=$(sed -n 's/^PKG_VERSION:=//p' /project/profiletime/Makefile)
 release=$(sed -n 's/^PKG_RELEASE:=//p' /project/profiletime/Makefile)
-backend=/packages/profiletime-$version-r$release.apk
-frontend=/packages/luci-app-profiletime-$version-r$release.apk
+package_version=$version${release:+-r$release}
+backend=/packages/profiletime-$package_version.apk
+frontend=/packages/luci-app-profiletime-$package_version.apk
 legacy=/legacy/luci-app-owrtpc-0.1.0_alpha1-r20.apk
 [ -f /.dockerenv ] || { echo 'Docker only' >&2; exit 1; }
 if [ "$mode" = clean ]; then
@@ -194,7 +195,7 @@ capabilities=$(ubus call owrtpc capabilities)
 printf '%s\n' "$capabilities" | jsonfilter -e '@.api' | grep -qx owrtpc-mobile
 printf '%s\n' "$capabilities" | jsonfilter -e '@.major' | grep -qx 1
 printf '%s\n' "$capabilities" | jsonfilter -e '@.minor' | grep -qx 8
-[ "$(printf '%s\n' "$capabilities" | jsonfilter -e '@.backend_version')" = "$version-r$release" ]
+[ "$(printf '%s\n' "$capabilities" | jsonfilter -e '@.backend_version')" = "$package_version" ]
 printf '%s\n' "$capabilities" | jsonfilter -e '@.features[*]' | grep -qx profiles.read
 printf '%s\n' "$capabilities" | jsonfilter -e '@.features[*]' | grep -qx profiles.write
 printf '%s\n' "$capabilities" | jsonfilter -e '@.features[*]' | grep -qx quick-actions

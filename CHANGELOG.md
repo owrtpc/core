@@ -6,6 +6,8 @@ project intends to follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.5.3] - 2026-12-11
+
 ### Changed
 
 - Discover devices through the ProfileTime core on stock OpenWrt, even without
