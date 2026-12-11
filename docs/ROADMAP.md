@@ -5,7 +5,7 @@ passing CI run or a local signed installation does not close device/store gates.
 
 ## Current public baseline
 
-- Core and optional LuCI are publicly released as [ProfileTime 0.5.2](https://github.com/owrtpc/core/releases/tag/v0.5.2), under GPL-3.0-or-later, with signed packages, checksums and source provenance.
+- Core and optional LuCI are publicly released as [ProfileTime 0.5.2-r2](https://github.com/owrtpc/core/releases/tag/v0.5.2-r2), under GPL-3.0-or-later, with signed packages, checksums and source provenance.
 - The core works independently of the companion app. The app requires a compatible core installed on the router.
 - Mobile source is private. Public setup, HTTPS/certificate pairing, account permissions, VPN guidance, screenshots and issue reporting are in [mobile-support](https://github.com/owrtpc/mobile-support). Use its [public roadmap](https://github.com/owrtpc/mobile-support/blob/main/docs/ROADMAP.md) for app launch status.
 - The app has not launched on either store. Terms/licensing approval, language review, store declarations and physical-device acceptance remain separate gates.
