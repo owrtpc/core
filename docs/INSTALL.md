@@ -1,4 +1,4 @@
-# Installation and migration (OpenWrt 25.12+)
+# Installation (OpenWrt 25.12+)
 
 ProfileTime is distributed in two packages:
 
@@ -7,37 +7,40 @@ ProfileTime is distributed in two packages:
 | `profiletime` | Service, policy engine, CLI, UCI, firewall integration, RPC APIs and shared ACLs | All installations |
 | `luci-app-profiletime` | LuCI JavaScript, menu and translation sources | Optional web interface |
 
-Download the matching signed backend and LuCI packages from the same
-[GitHub release](https://github.com/owrtpc/core/releases). The backend works
-without a web interface. The core discovery API introduced with the second
-0.5.3 release uses standard OpenWrt configuration and DHCP data.
-Earlier releases obtained device names through the LuCI RPC module.
+## Install from the package list
 
-No ProfileTime feed is configured or published. Package files must be supplied
-locally. OpenWrt's configured feeds must provide their dependencies. Do not use
-`--force-overwrite`, `--force-broken-world`, `--no-scripts` or forced removal.
+In LuCI, open **System > Software**, update the package list and search for
+`profiletime`. If it appears, install it. For the web interface, also install
+`luci-app-profiletime` if available, then open **Services > ProfileTime**.
 
-## Before installing
+If the core does not appear, use the signed packages below.
+
+## Install signed packages manually
+
+Download the core APK and, optionally, the matching LuCI APK from the same
+[GitHub release](https://github.com/owrtpc/core/releases/latest). OpenWrt's
+configured feeds must provide the packages' dependencies.
+
+### Verify the packages
 
 Save a router configuration backup and keep the previous APK for recovery.
 Verify each APK's `.sha256` against the supplied file on your computer. Keep
 its `.buildinfo` alongside it. Trust the existing ProfileTime release public key
-once on the router (never copy the private signing key):
+once on the router. Copy the public key and downloaded APKs to `/tmp` over SSH,
+then run the commands below with your release filenames:
 
 ```sh
 cp /tmp/owrtpc-release.pem /etc/apk/keys/owrtpc-release.pem
 chmod 0644 /etc/apk/keys/owrtpc-release.pem
 apk update
 apk verify /tmp/profiletime-0.5.3.apk
+# If you downloaded the LuCI package:
 apk verify /tmp/luci-app-profiletime-0.5.3.apk
 ```
 
-The public key is `keys/owrtpc-release.pem` in `owrtpc/core`. The split does not
-change it. Release packages need no `--allow-untrusted`. APKs in `tmp/test-apks`
-are unsigned development artifacts and must never be installed on a real router
-or distributed as releases.
+Use the [release public key](../keys/owrtpc-release.pem). Keep signature verification enabled.
 
-## Clean installation
+### Install over SSH
 
 ```sh
 apk add /tmp/profiletime-0.5.3.apk
@@ -51,7 +54,7 @@ configure remote access. See [API.md](API.md) for the transport boundary.
 For the companion app, follow [HTTPS pairing and restricted account setup](MOBILE_SETUP.md),
 including flow-offloading requirements and the core/mobile compatibility table.
 
-### Manual upload for a clean installation
+### Upload through LuCI
 
 After trusting the release public key, open **System > Software** (called
 **Package Manager** on some LuCI versions), select **Upload Package**, and
@@ -60,100 +63,16 @@ resolution of its dependencies. Then upload
 `luci-app-profiletime-0.5.3.apk` in a second operation. Refresh LuCI and
 open **Services > ProfileTime**.
 
-Uploading the UI alone does not provide the local backend APK: it cannot be
-resolved from official feeds. Install the backend first. On an offline router,
-collect all missing OpenWrt dependency APKs for the same firmware/architecture
-before starting; otherwise stop. Do not override a dependency or signature error.
+Install the core first. On an offline router, collect any missing OpenWrt
+dependency APKs for its firmware and architecture. Resolve any dependency or
+signature errors before retrying.
 
-## One-time migration from the split OWRTPC packages
+## Update ProfileTime
 
-The old package pair is `owrtpc` and `luci-app-owrtpc`. The ProfileTime
-packages install the same service and data paths. Use SSH and replace the old
-pair in one APK transaction. A normal LuCI upload is for clean installs only.
-For versions where the old LuCI package also contained the backend, use the
-monolith procedure below instead.
-
-1. Keep the existing signed APKs for recovery, verify the new signed APKs as
-   shown above, and finish any pending LuCI edits. Schedule a short
-   maintenance window away from the daily reset.
-2. Save `/etc/config/owrtpc` and the persistent usage state under
-   `/etc/owrtpc/state/` after running `owrtpcctl checkpoint`. Keep that backup
-   private. The transaction restarts accounting.
-3. Check and run the transaction:
-
-   ```sh
-   apk --simulate add '!owrtpc' '!luci-app-owrtpc' \
-     /tmp/profiletime-0.5.3.apk /tmp/luci-app-profiletime-0.5.3.apk
-   apk add '!owrtpc' '!luci-app-owrtpc' \
-     /tmp/profiletime-0.5.3.apk /tmp/luci-app-profiletime-0.5.3.apk
-   ```
-
-   For a backend-only installation, omit the `luci-app-profiletime` APK from
-   both commands. The explicit exclusions replace the corresponding legacy
-   package selections in APK world; the new package needs the old package's
-   files to be relinquished. Do not force the transaction if simulation fails.
-4. Verify the installations, current profiles and usage with the checks below.
-   Reload LuCI and open **Services > ProfileTime**. The LuCI route and API
-   remain compatible with existing bookmarks and clients.
-
-## One-time migration from the monolith (r1-r21)
-
-The old package was named `luci-app-owrtpc` but owned both backend and UI files.
-A normal UI upload is **not** a supported migration. Do not install both new
-APKs in one transaction while the monolith is present. The SDK does not emit
-APK `replaces` metadata; r22 explicitly conflicts with the older file owner.
-The backend pre-install script also detects remaining monolithic ownership.
-Neither guard is a substitute for this procedure or a transaction rollback.
-
-1. Download both new signed APKs, the public key, this document and
-   `scripts/migrate-monolith.sh` from the same source commit. Copy them to the
-   router's `/tmp`. Verify signatures and checksums first. Check free space
-   and dependency availability **before** removing anything. Keep the old APK
-   outside `/tmp` or on your computer.
-2. Finish or discard pending LuCI configuration edits. Schedule a short
-   maintenance window. Do not reboot, reload the firewall, or modify profiles
-   until installation completes. Do not do this across local midnight.
-3. Through SSH run:
-
-   ```sh
-   sh /tmp/migrate-monolith.sh prepare
-   ```
-
-   The helper stops accounting, forces a checkpoint, and saves the exact UCI
-   configuration, firewall configuration, runtime state and persistent state
-   under a private `/root/owrtpc-migration.XXXXXX` directory. It then removes
-   the old package with APK and restores the exact configuration. Record and
-   copy that backup off the router. It is not automatically deleted.
-4. Install `profiletime`, then optionally `luci-app-profiletime`, using the commands above
-   or the two manual LuCI uploads. Removing the old monolith does not remove
-   LuCI itself. Accounting is stopped during this interval. Existing nftables
-   rules may remain, but enforcement updates are not guaranteed during
-   maintenance; do not treat that interval as continuous protection.
-5. Verify the checks below, profile settings and today's usage. APK may leave
-   `/etc/config/owrtpc.apk-new` containing the new defaults. Your existing
-   configuration remains active; do not overwrite it with the defaults.
-
-This transfers file ownership by removing the old owner before adding the new
-one. Runtime/persistent
-paths and profile identifiers do not change. The previous default-threshold
-migration remains unchanged. Upgrades from older releases may still apply that
-existing migration; custom thresholds remain preserved.
-
-The real signed r20 APK has been used for local migration testing. The r1-r21
-ownership layout is covered by the helper, but each historical binary has not
-been individually verified. A firmware with additional vendor modifications
-still needs its own validation.
-
-### If migration stops
-
-Do not reboot or delete the backup. A failure after removal leaves accounting
-stopped. Resolve the installation error and install the backend, or reinstall
-the saved monolithic APK to restore the previous version. If the split is partly
-installed, remove its UI first, then its backend before reinstalling the old APK.
-Restore `backup/config` to `/etc/config/owrtpc`; `owrtpc.tar` and `state.tar`
-contain the contents of `/tmp/owrtpc` and `/etc/owrtpc/state` respectively. Stop
-ProfileTime before restoring state, preserve the backup, and restart after recovery.
-The engine intentionally discards usage/bonus belonging to a previous local day.
+Back up the router configuration and keep the previous APKs for recovery. Check
+the new release notes, then use the same installation method to update the core
+first and the optional LuCI package second. For manual updates, verify both
+downloaded packages as above and use matching versions from the same release.
 
 ## Reset ProfileTime without reinstalling
 
@@ -178,7 +97,7 @@ For a broken config that prevents the page loading, the root SSH equivalent is
 status before retrying: reset may have already erased data. See [API.md](API.md)
 for details and concurrency limits.
 
-## Verification and subsequent upgrades
+## Verify the installation
 
 ```sh
 apk info -e profiletime
@@ -192,10 +111,7 @@ ubus call luci-rpc getDHCPLeases
 nft list table inet owrtpc
 ```
 
-After migrating to ProfileTime, ordinary upgrades replace each package's own files. Update the
-backend before an interface requiring a newer backend. UCI configuration is a
-conffile; persistent counters are included in OpenWrt's sysupgrade keep list.
-This does not replace a backup or guarantee survival through a firmware reset.
+## Remove the optional web interface
 
 To remove **only** the ProfileTime interface:
 

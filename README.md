@@ -1,10 +1,5 @@
 # ProfileTime for OpenWrt
 
-The release packages are `profiletime` and `luci-app-profiletime`.
-Use the [one-time package migration](docs/INSTALL.md#one-time-migration-from-the-split-owrtpc-packages)
-when upgrading from OWRTPC. ProfileTime retains the existing UCI configuration,
-stored usage, LuCI route and ubus interfaces.
-
 ProfileTime is an independent, open-source parental control tool for OpenWrt
 25.12 and newer. Its standalone backend uses UCI, rpcd and nftables/firewall4; an optional
 LuCI package supplies the web interface. The backend and LuCI package are
@@ -119,10 +114,13 @@ userspace extracted from a sysupgrade image for UI, API and backend smoke tests.
 
 ## Installation
 
-Install `profiletime` first, then optionally `luci-app-profiletime`. The interface depends
-on the backend; the backend runs without LuCI. Follow [installation and manual
-LuCI upload instructions](docs/INSTALL.md). Existing monolithic installations
-require the documented backup/checkpoint migration before uploading r22 or newer.
+In LuCI, open **System > Software**, update the package list and search for
+`profiletime`. If it does not appear, download the
+[signed APKs](https://github.com/owrtpc/core/releases/latest).
+
+Install `profiletime` first, then optionally `luci-app-profiletime` for the
+web interface. See the [installation guide](docs/INSTALL.md) for LuCI, SSH and
+updates.
 See [development instructions](docs/DEVELOPMENT.md) for SDK builds, and the
 [shared API contract](docs/API.md) for client dependencies and permissions.
 
