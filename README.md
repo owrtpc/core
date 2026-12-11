@@ -191,9 +191,17 @@ implemented M3 functionality, including HTTPS certificate pairing, remembered
 credentials, live profiles, quick actions and transactional profile creation,
 editing, deletion and ordering.
 
-The iOS 0.6.1 interface supports English, Italian, French, German, Spanish and
-Simplified Chinese. The App Store listing uses the same six languages, with
-English (U.S.) and Spanish (Spain) as its regional locales.
+**Languages in the iOS app (0.6.1)**
+
+- English
+- Italian (Italiano)
+- French (Français)
+- German (Deutsch)
+- Spanish (Español)
+- Simplified Chinese (简体中文)
+
+The **App Store listing** uses the same six languages, with English (U.S.) and
+Spanish (Spain) as its regional locales.
 
 Follow the [connection guide](docs/MOBILE_SETUP.md) for router HTTPS setup and
 pairing, and the [external VPN guide](docs/MOBILE_VPN.md) for access outside home.
