@@ -53,6 +53,8 @@ Usage is periodically checkpointed to flash at a configurable interval.
 - **Manage profiles from your phone.** View access state, device usage, and
   profile schedules in the [ProfileTime companion app](https://profiletime.oddanvil.studio/).
   Connect over your home network or through a separately configured VPN.
+  [Download ProfileTime on the App Store](https://apps.apple.com/app/id6845451185)
+  for iPhone and iPad. Android is coming to Google Play.
 
 <p>
   <img src="docs/screenshots/mobile-profiles-light.png" width="240" alt="ProfileTime mobile app showing the profile list, access status, and time remaining">
@@ -186,27 +188,13 @@ details.
 
 ## Mobile app
 
-The [Android and iOS companion app](https://profiletime.oddanvil.studio) has
-implemented M3 functionality, including HTTPS certificate pairing, remembered
-credentials, live profiles, quick actions and transactional profile creation,
-editing, deletion and ordering.
-
-**Languages in the iOS app (0.6.1)**
-
-- English
-- Italian (Italiano)
-- French (Français)
-- German (Deutsch)
-- Spanish (Español)
-- Simplified Chinese (简体中文)
-
-The **App Store listing** uses the same six languages, with English (U.S.) and
-Spanish (Spain) as its regional locales.
+[ProfileTime is available on the App Store](https://apps.apple.com/app/id6845451185)
+for iPhone and iPad in English, Italian, French, German, Spanish and Simplified
+Chinese. The Android version is coming to Google Play.
 
 Follow the [connection guide](docs/MOBILE_SETUP.md) for router HTTPS setup and
-pairing, and the [external VPN guide](docs/MOBILE_VPN.md) for access outside home.
-Remaining physical-device release checks and public app distribution are tracked
-in the roadmap.
+pairing, and the [external VPN guide](docs/MOBILE_VPN.md) for access outside
+home.
 See [the public release roadmap](docs/ROADMAP.md) for tracked work and
 [the mobile design](docs/MOBILE_APP.md) for the V1 scope, security boundary,
 interaction model and delivery roadmap.
