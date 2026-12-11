@@ -23,8 +23,8 @@ define Package/profiletime
 endef
 
 define Package/profiletime/description
- Profile-based parental control with shared daily allowances, UCI configuration,
- local CLI and authenticated rpcd APIs. No LuCI web interface is required.
+  Profile-based parental control with shared daily allowances, UCI configuration,
+  local CLI and authenticated rpcd APIs. No LuCI web interface is required.
 endef
 
 define Package/profiletime/conffiles
