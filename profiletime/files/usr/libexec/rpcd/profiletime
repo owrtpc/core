@@ -3,19 +3,19 @@
 
 . /usr/share/libubox/jshn.sh
 . /lib/functions.sh
-. /usr/share/owrtpc/lock.sh
+. /usr/share/profiletime/lock.sh
 
-OWRTPCCTL=/usr/sbin/owrtpcctl
+PROFILETIME_CTL=/usr/sbin/profiletimectl
 
 safe_profile() {
 	case "$1" in
 		''|*[!A-Za-z0-9_\-]*) return 1 ;;
-		*) [ "$(uci -q get "owrtpc.$1")" = 'profile' ] ;;
+		*) [ "$(uci -q get "profiletime.$1")" = 'profile' ] ;;
 	esac
 }
 
 config_revision() {
-	uci -q export owrtpc 2>/dev/null | sha256sum | cut -d' ' -f1
+	uci -q export profiletime 2>/dev/null | sha256sum | cut -d' ' -f1
 }
 
 valid_time() {
@@ -43,10 +43,10 @@ rpc_error() {
 
 # Serialize quick writes with reset, including their UCI edits. The engine
 # lock separately protects samples/checkpoints and allows these calls to use
-# owrtpcctl without taking the same lock twice.
+# profiletimectl without taking the same lock twice.
 rpc_write() (
-	owrtpc_lock "$OWRTPC_ACTION_LOCK" || { rpc_error 'ProfileTime is busy'; exit 0; }
-	trap 'rmdir "$OWRTPC_ACTION_LOCK"' EXIT
+	profiletime_lock "$PROFILETIME_ACTION_LOCK" || { rpc_error 'ProfileTime is busy'; exit 0; }
+	trap 'rmdir "$PROFILETIME_ACTION_LOCK"' EXIT
 	trap 'exit 130' INT
 	trap 'exit 143' TERM
 	"$@"
@@ -56,12 +56,12 @@ rpc_reset() {
 	json_load "$1" || { rpc_error 'Invalid JSON request'; return; }
 	json_get_var confirmation confirmation
 	json_get_type confirmation_type confirmation
-	[ "$confirmation_type" = string ] && [ "$confirmation" = 'RESET OWRTPC' ] || {
-		rpc_error 'Explicit confirmation is required: RESET OWRTPC'
+	[ "$confirmation_type" = string ] && [ "$confirmation" = 'RESET PROFILETIME' ] || {
+		rpc_error 'Explicit confirmation is required: RESET PROFILETIME'
 		return
 	}
-	message_file=$(mktemp /tmp/owrtpc-rpc-reset.XXXXXX) || return 1
-	if "$OWRTPCCTL" reset --confirm > "$message_file" 2>&1; then
+	message_file=$(mktemp /tmp/profiletime-rpc-reset.XXXXXX) || return 1
+	if "$PROFILETIME_CTL" reset --confirm > "$message_file" 2>&1; then
 		json_init; json_add_boolean success 1; json_dump
 	else
 		rpc_error "$(cat "$message_file")"
@@ -70,17 +70,17 @@ rpc_reset() {
 }
 
 rpc_status() {
-	status_file=$(mktemp /tmp/owrtpc-rpc-status.XXXXXX) || return 1
-	diagnostics_file=$(mktemp /tmp/owrtpc-rpc-diagnostics.XXXXXX) || {
+	status_file=$(mktemp /tmp/profiletime-rpc-status.XXXXXX) || return 1
+	diagnostics_file=$(mktemp /tmp/profiletime-rpc-diagnostics.XXXXXX) || {
 		rm -f "$status_file"
 		return 1
 	}
-	if ! "$OWRTPCCTL" status > "$status_file"; then
+	if ! "$PROFILETIME_CTL" status > "$status_file"; then
 		rm -f "$status_file" "$diagnostics_file"
 		rpc_error 'Unable to read ProfileTime status'
 		return
 	fi
-	if ! "$OWRTPCCTL" diagnostics > "$diagnostics_file"; then
+	if ! "$PROFILETIME_CTL" diagnostics > "$diagnostics_file"; then
 		rm -f "$status_file" "$diagnostics_file"
 		rpc_error 'Unable to read ProfileTime device usage'
 		return
@@ -177,7 +177,7 @@ snapshot_profile() {
 }
 
 rpc_edit_snapshot() {
-	config_load owrtpc
+	config_load profiletime
 	json_init
 	json_add_string revision "$(config_revision)"
 	json_add_array profiles
@@ -218,42 +218,42 @@ transaction_delete() {
 set_bedtime_options() {
 	local section="$1" period="$2" start="$3" end="$4"
 	if [ -n "$start" ]; then
-		uci -t "$transaction_dir" set "owrtpc.$section.${period}_bedtime_start=$start" &&
-		uci -t "$transaction_dir" set "owrtpc.$section.${period}_bedtime_end=$end"
+		uci -t "$transaction_dir" set "profiletime.$section.${period}_bedtime_start=$start" &&
+		uci -t "$transaction_dir" set "profiletime.$section.${period}_bedtime_end=$end"
 	else
-		transaction_delete "owrtpc.$section.${period}_bedtime_start" &&
-		transaction_delete "owrtpc.$section.${period}_bedtime_end"
+		transaction_delete "profiletime.$section.${period}_bedtime_start" &&
+		transaction_delete "profiletime.$section.${period}_bedtime_end"
 	fi
 }
 
 stage_profile_config() {
 	local option device
 	if [ "$mode" = create ]; then
-		section=$(uci -t "$transaction_dir" add owrtpc profile) || return 1
-		uci -t "$transaction_dir" set "owrtpc.$section.blocked=0" || return 1
+		section=$(uci -t "$transaction_dir" add profiletime profile) || return 1
+		uci -t "$transaction_dir" set "profiletime.$section.blocked=0" || return 1
 	fi
-	uci -t "$transaction_dir" set "owrtpc.$section.name=$name" || return 1
-	uci -t "$transaction_dir" set "owrtpc.$section.enabled=$enabled" || return 1
+	uci -t "$transaction_dir" set "profiletime.$section.name=$name" || return 1
+	uci -t "$transaction_dir" set "profiletime.$section.enabled=$enabled" || return 1
 	if [ -n "$downtime_enabled" ]; then
-		uci -t "$transaction_dir" set "owrtpc.$section.downtime_enabled=$downtime_enabled" || return 1
+		uci -t "$transaction_dir" set "profiletime.$section.downtime_enabled=$downtime_enabled" || return 1
 	fi
-	uci -t "$transaction_dir" set "owrtpc.$section.mon_thu_daily_minutes=$mon_thu" || return 1
-	uci -t "$transaction_dir" set "owrtpc.$section.fri_sun_daily_minutes=$fri_sun" || return 1
-	transaction_delete "owrtpc.$section.device" || return 1
+	uci -t "$transaction_dir" set "profiletime.$section.mon_thu_daily_minutes=$mon_thu" || return 1
+	uci -t "$transaction_dir" set "profiletime.$section.fri_sun_daily_minutes=$fri_sun" || return 1
+	transaction_delete "profiletime.$section.device" || return 1
 	while IFS= read -r device; do
-		uci -t "$transaction_dir" add_list "owrtpc.$section.device=$device" || return 1
+		uci -t "$transaction_dir" add_list "profiletime.$section.device=$device" || return 1
 	done < "$devices_file"
 	for option in daily_minutes weekday_daily_minutes weekend_daily_minutes \
 		bedtime_start bedtime_end weekday_bedtime_start weekday_bedtime_end \
 		weekend_bedtime_start weekend_bedtime_end; do
-		transaction_delete "owrtpc.$section.$option" || return 1
+		transaction_delete "profiletime.$section.$option" || return 1
 	done
 	set_bedtime_options "$section" sun_thu "$sun_start" "$sun_end" || return 1
 	set_bedtime_options "$section" fri_sat "$fri_start" "$fri_end" || return 1
 	if [ "$threshold" -eq 0 ]; then
-		transaction_delete "owrtpc.$section.activity_threshold_bytes"
+		transaction_delete "profiletime.$section.activity_threshold_bytes"
 	else
-		uci -t "$transaction_dir" set "owrtpc.$section.activity_threshold_bytes=$threshold"
+		uci -t "$transaction_dir" set "profiletime.$section.activity_threshold_bytes=$threshold"
 	fi
 }
 
@@ -317,7 +317,7 @@ rpc_profile_write() (
 		rpc_profile_apply_error validation_failed 'devices must be an array'; return
 	}
 
-	transaction_dir=$(mktemp -d /tmp/owrtpc-rpc-profile.XXXXXX) || return 1
+	transaction_dir=$(mktemp -d /tmp/profiletime-rpc-profile.XXXXXX) || return 1
 	devices_file="$transaction_dir/devices"
 	backup_file="$transaction_dir/config"
 	: > "$devices_file"
@@ -338,32 +338,32 @@ rpc_profile_write() (
 	json_select ..
 
 	current_revision=$(config_revision)
-	[ -z "$(uci -q changes owrtpc)" ] && [ "$current_revision" = "$expected_revision" ] || {
+	[ -z "$(uci -q changes profiletime)" ] && [ "$current_revision" = "$expected_revision" ] || {
 		rpc_profile_apply_error conflicting_edit 'The ProfileTime configuration changed after this draft was opened'; return
 	}
 	PROFILE_APPLY_SECTION="$section"
 	PROFILE_APPLY_DEVICES="$devices_file"
 	PROFILE_APPLY_CONFLICT=''
-	config_load owrtpc
+	config_load profiletime
 	config_foreach check_other_profile profile
 	[ -z "$PROFILE_APPLY_CONFLICT" ] || {
 		rpc_profile_apply_error validation_failed "Device $PROFILE_APPLY_CONFLICT is assigned to another profile"; return
 	}
 
-	cp /etc/config/owrtpc "$backup_file" || return 1
-	"$OWRTPCCTL" sample >/dev/null 2>&1 || true
+	cp /etc/config/profiletime "$backup_file" || return 1
+	"$PROFILETIME_CTL" sample >/dev/null 2>&1 || true
 	stage_profile_config || {
 		rpc_profile_apply_error apply_failed 'Unable to stage the complete profile'; return
 	}
-	[ -z "$(uci -q changes owrtpc)" ] && [ "$(config_revision)" = "$expected_revision" ] || {
+	[ -z "$(uci -q changes profiletime)" ] && [ "$(config_revision)" = "$expected_revision" ] || {
 		rpc_profile_apply_error conflicting_edit 'The ProfileTime configuration changed before commit'; return
 	}
-	if uci -t "$transaction_dir" commit owrtpc &&
-		"$OWRTPCCTL" validate >/dev/null 2>&1 &&
-		"$OWRTPCCTL" apply >/dev/null 2>&1; then
+	if uci -t "$transaction_dir" commit profiletime &&
+		"$PROFILETIME_CTL" validate >/dev/null 2>&1 &&
+		"$PROFILETIME_CTL" apply >/dev/null 2>&1; then
 		:
-	elif cp "$backup_file" /etc/config/owrtpc &&
-		"$OWRTPCCTL" apply >/dev/null 2>&1; then
+	elif cp "$backup_file" /etc/config/profiletime &&
+		"$PROFILETIME_CTL" apply >/dev/null 2>&1; then
 		rpc_profile_apply_error apply_failed 'The profile update failed and the previous configuration and policy were restored'; return
 	else
 		rpc_profile_apply_error outcome_unknown 'The profile update failed and restoration could not be confirmed'; return
@@ -394,21 +394,21 @@ rpc_profile_delete() (
 		rpc_profile_apply_error invalid_request 'Invalid configuration revision'; return
 	}
 	# Never commit changes staged by another local client.
-	[ -z "$(uci -q changes owrtpc)" ] && [ "$(config_revision)" = "$expected_revision" ] || {
+	[ -z "$(uci -q changes profiletime)" ] && [ "$(config_revision)" = "$expected_revision" ] || {
 		rpc_profile_apply_error conflicting_edit 'The ProfileTime configuration changed before deletion'; return
 	}
 	safe_profile "$section" || { rpc_profile_apply_error not_found 'Unknown profile'; return; }
-	transaction_dir=$(mktemp -d /tmp/owrtpc-rpc-delete.XXXXXX) || return 1
+	transaction_dir=$(mktemp -d /tmp/profiletime-rpc-delete.XXXXXX) || return 1
 	trap 'rm -rf "$transaction_dir"' EXIT
-	cp /etc/config/owrtpc "$transaction_dir/config" || return 1
-	"$OWRTPCCTL" sample >/dev/null 2>&1 || true
-	if uci -t "$transaction_dir" delete "owrtpc.$section" &&
-		uci -t "$transaction_dir" commit owrtpc &&
-		"$OWRTPCCTL" validate >/dev/null 2>&1 &&
-		"$OWRTPCCTL" apply >/dev/null 2>&1; then
+	cp /etc/config/profiletime "$transaction_dir/config" || return 1
+	"$PROFILETIME_CTL" sample >/dev/null 2>&1 || true
+	if uci -t "$transaction_dir" delete "profiletime.$section" &&
+		uci -t "$transaction_dir" commit profiletime &&
+		"$PROFILETIME_CTL" validate >/dev/null 2>&1 &&
+		"$PROFILETIME_CTL" apply >/dev/null 2>&1; then
 		# Forget only this removed profile's counters, under the engine lock.
 		# Device diagnostics and all other profiles retain their usage.
-		"$OWRTPCCTL" forget-profile "$section" || {
+		"$PROFILETIME_CTL" forget-profile "$section" || {
 			rpc_profile_apply_error outcome_unknown 'Profile removed but state cleanup could not be confirmed'; return
 		}
 		json_init
@@ -416,8 +416,8 @@ rpc_profile_delete() (
 		json_add_string section "$section"
 		json_add_string revision "$(config_revision)"
 		json_dump
-	elif cp "$transaction_dir/config" /etc/config/owrtpc &&
-		"$OWRTPCCTL" apply >/dev/null 2>&1; then
+	elif cp "$transaction_dir/config" /etc/config/profiletime &&
+		"$PROFILETIME_CTL" apply >/dev/null 2>&1; then
 		rpc_profile_apply_error apply_failed 'Deletion failed and the previous configuration and policy were restored'
 	else
 		rpc_profile_apply_error outcome_unknown 'Deletion failed and restoration could not be confirmed'
@@ -441,10 +441,10 @@ rpc_profiles_reorder() (
 	[ "${#expected_revision}" -eq 64 ] && [ "$profiles_type" = array ] || {
 		rpc_profile_apply_error invalid_request 'Expected a revision and profile order array'; return
 	}
-	[ -z "$(uci -q changes owrtpc)" ] && [ "$(config_revision)" = "$expected_revision" ] || {
+	[ -z "$(uci -q changes profiletime)" ] && [ "$(config_revision)" = "$expected_revision" ] || {
 		rpc_profile_apply_error conflicting_edit 'The ProfileTime configuration changed before ordering'; return
 	}
-	transaction_dir=$(mktemp -d /tmp/owrtpc-rpc-order.XXXXXX) || return 1
+	transaction_dir=$(mktemp -d /tmp/profiletime-rpc-order.XXXXXX) || return 1
 	trap 'rm -rf "$transaction_dir"' EXIT
 	touch "$transaction_dir/order" "$transaction_dir/profiles" "$transaction_dir/sections"
 	json_select profiles
@@ -459,40 +459,40 @@ rpc_profiles_reorder() (
 		printf '%s\n' "$section" >> "$transaction_dir/order"
 	done
 	json_select ..
-	config_load owrtpc
+	config_load profiletime
 	config_foreach order_snapshot_section
 	[ "$(wc -l < "$transaction_dir/order")" -eq "$(wc -l < "$transaction_dir/profiles")" ] || {
 		rpc_profile_apply_error validation_failed 'Order must contain every profile'; return
 	}
-	cp /etc/config/owrtpc "$transaction_dir/config" || return 1
+	cp /etc/config/profiletime "$transaction_dir/config" || return 1
 	# Anonymous UCI IDs depend on position. Persist their existing IDs before
 	# moving anything, so usage/overrides stay attached to the same profile.
 	while IFS= read -r section; do
-		uci -t "$transaction_dir" rename "owrtpc.$section=$section" || {
+		uci -t "$transaction_dir" rename "profiletime.$section=$section" || {
 			rpc_profile_apply_error apply_failed 'Unable to prepare profile identities'; return
 		}
 	done < "$transaction_dir/profiles"
 	index=0
 	while read -r section type; do
 		if [ "$type" = profile ]; then IFS= read -r section <&3; fi
-		uci -t "$transaction_dir" reorder "owrtpc.$section=$index" || {
+		uci -t "$transaction_dir" reorder "profiletime.$section=$index" || {
 			rpc_profile_apply_error apply_failed 'Unable to prepare profile order'; return
 		}
 		index=$((index + 1))
 	done < "$transaction_dir/sections" 3< "$transaction_dir/order"
 	# Recheck before committing; never absorb unrelated default UCI deltas.
-	[ -z "$(uci -q changes owrtpc)" ] && [ "$(config_revision)" = "$expected_revision" ] || {
+	[ -z "$(uci -q changes profiletime)" ] && [ "$(config_revision)" = "$expected_revision" ] || {
 		rpc_profile_apply_error conflicting_edit 'The ProfileTime configuration changed while ordering'; return
 	}
-	if uci -t "$transaction_dir" commit owrtpc &&
-		"$OWRTPCCTL" validate >/dev/null 2>&1 &&
-		"$OWRTPCCTL" apply >/dev/null 2>&1; then
+	if uci -t "$transaction_dir" commit profiletime &&
+		"$PROFILETIME_CTL" validate >/dev/null 2>&1 &&
+		"$PROFILETIME_CTL" apply >/dev/null 2>&1; then
 		json_init
 		json_add_boolean success 1
 		json_add_string revision "$(config_revision)"
 		json_dump
-	elif cp "$transaction_dir/config" /etc/config/owrtpc &&
-		"$OWRTPCCTL" apply >/dev/null 2>&1; then
+	elif cp "$transaction_dir/config" /etc/config/profiletime &&
+		"$PROFILETIME_CTL" apply >/dev/null 2>&1; then
 		rpc_profile_apply_error apply_failed 'Ordering failed and the previous configuration and policy were restored'
 	else
 		rpc_profile_apply_error outcome_unknown 'Ordering failed and restoration could not be confirmed'
@@ -500,7 +500,7 @@ rpc_profiles_reorder() (
 )
 
 rpc_capabilities() {
-	package_owner=$(apk info --who-owns "$OWRTPCCTL" 2>/dev/null |
+	package_owner=$(apk info --who-owns "$PROFILETIME_CTL" 2>/dev/null |
 		sed -n 's/^.* is owned by //p' | head -n 1)
 	case "$package_owner" in
 		profiletime-*) backend_version=${package_owner#profiletime-} ;;
@@ -510,7 +510,7 @@ rpc_capabilities() {
 	[ -n "$router_timezone" ] || router_timezone=$(date +%Z)
 
 	json_init
-	json_add_string api 'owrtpc-mobile'
+	json_add_string api 'profiletime-mobile'
 	json_add_int major 1
 	json_add_int minor 8
 	json_add_string backend_version "$backend_version"
@@ -556,26 +556,26 @@ rpc_set_enabled() {
 # edits. They must never commit a LuCI/CLI user's pending configuration.
 rpc_set_flag() (
 	option="$1"
-	[ -z "$(uci -q changes owrtpc)" ] || {
+	[ -z "$(uci -q changes profiletime)" ] || {
 		rpc_error 'The ProfileTime configuration has pending edits'; return 1
 	}
 	revision=$(config_revision)
-	transaction_dir=$(mktemp -d /tmp/owrtpc-rpc-flag.XXXXXX) || return 1
+	transaction_dir=$(mktemp -d /tmp/profiletime-rpc-flag.XXXXXX) || return 1
 	trap 'rm -rf "$transaction_dir"' EXIT
-	cp /etc/config/owrtpc "$transaction_dir/config" || return 1
-	"$OWRTPCCTL" sample >/dev/null 2>&1 || true
-	uci -t "$transaction_dir" set "owrtpc.$profile.$option=$value" || {
+	cp /etc/config/profiletime "$transaction_dir/config" || return 1
+	"$PROFILETIME_CTL" sample >/dev/null 2>&1 || true
+	uci -t "$transaction_dir" set "profiletime.$profile.$option=$value" || {
 		rpc_error 'Unable to stage the profile flag'; return 1
 	}
-	[ -z "$(uci -q changes owrtpc)" ] && [ "$(config_revision)" = "$revision" ] || {
+	[ -z "$(uci -q changes profiletime)" ] && [ "$(config_revision)" = "$revision" ] || {
 		rpc_error 'The ProfileTime configuration changed before commit'; return 1
 	}
-	if uci -t "$transaction_dir" commit owrtpc &&
-		"$OWRTPCCTL" validate >/dev/null 2>&1 &&
-		"$OWRTPCCTL" apply >/dev/null 2>&1; then
+	if uci -t "$transaction_dir" commit profiletime &&
+		"$PROFILETIME_CTL" validate >/dev/null 2>&1 &&
+		"$PROFILETIME_CTL" apply >/dev/null 2>&1; then
 		return 0
-	elif cp "$transaction_dir/config" /etc/config/owrtpc &&
-		"$OWRTPCCTL" apply >/dev/null 2>&1; then
+	elif cp "$transaction_dir/config" /etc/config/profiletime &&
+		"$PROFILETIME_CTL" apply >/dev/null 2>&1; then
 		rpc_error 'The flag update failed; the previous configuration and policy were restored'
 	else
 		rpc_error 'The flag update failed; restoration could not be confirmed. Refresh before retrying'
@@ -609,8 +609,8 @@ rpc_add_time() {
 		all-day) seconds=all-day ;;
 		*) rpc_error 'Unsupported time increment'; return ;;
 	esac
-	"$OWRTPCCTL" sample >/dev/null 2>&1 || true
-	"$OWRTPCCTL" add-time "$profile" "$seconds"
+	"$PROFILETIME_CTL" sample >/dev/null 2>&1 || true
+	"$PROFILETIME_CTL" add-time "$profile" "$seconds"
 	result=$?
 	case "$result" in
 		0)
@@ -630,7 +630,7 @@ rpc_add_time() {
 }
 
 rpc_refresh() {
-	if "$OWRTPCCTL" apply; then
+	if "$PROFILETIME_CTL" apply; then
 		json_init; json_add_boolean success 1; json_dump
 	else
 		rpc_error 'Policy refresh failed'
@@ -638,8 +638,8 @@ rpc_refresh() {
 }
 
 rpc_validate() {
-	message_file=$(mktemp /tmp/owrtpc-rpc-validate.XXXXXX) || return 1
-	"$OWRTPCCTL" validate > "$message_file" 2>&1
+	message_file=$(mktemp /tmp/profiletime-rpc-validate.XXXXXX) || return 1
+	"$PROFILETIME_CTL" validate > "$message_file" 2>&1
 	result=$?
 	json_init
 	[ "$result" -eq 0 ] && json_add_boolean valid 1 || json_add_boolean valid 0
@@ -719,7 +719,7 @@ case "$1" in
 		read -r request
 		case "$2" in
 			capabilities) rpc_capabilities ;;
-			devices) exec /usr/libexec/owrtpc-devices ;;
+			devices) exec /usr/libexec/profiletime-devices ;;
 			status) rpc_status ;;
 			edit_snapshot) rpc_write rpc_edit_snapshot ;;
 			profile_apply) rpc_write rpc_profile_apply "$request" ;;

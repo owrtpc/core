@@ -46,7 +46,8 @@ parental controls on individual devices.
 
 LuCI reports quick-action results through native notifications. You can also
 reset ProfileTime data after confirmation without reinstalling its packages.
-Usage is periodically checkpointed to flash at a configurable interval.
+Live usage is kept in RAM. ProfileTime saves it to flash when the service stops
+cleanly. A sudden loss of power can lose usage recorded since the last save.
 
 ### Companion app for Android and iOS
 
@@ -86,7 +87,7 @@ Each profile can still override the threshold as an advanced fallback. This
 remains a network-traffic heuristic: the router cannot know the physical power
 or screen state of a generic client.
 
-owrtpcctl diagnostics shows the time attributed to every configured device,
+profiletimectl diagnostics shows the time attributed to every configured device,
 its current activity state and the most recent sampled byte count. These
 per-device counters are diagnostic only: enforcement continues to use the
 cumulative profile total. They are checkpointed with profile usage and reset at
@@ -129,9 +130,9 @@ After installing the core, open an SSH session on the router as an administrator
 Use the CLI for local diagnostics and `ubus` to read or change profiles.
 
 ```sh
-owrtpcctl status
-owrtpcctl diagnostics
-ubus call owrtpc status
+profiletimectl status
+profiletimectl diagnostics
+ubus call profiletime status
 ```
 
 To create a profile, get the current configuration revision and include it in
@@ -141,8 +142,8 @@ creates a profile without devices. To assign a test device, put its unassigned
 MAC address in the array as a JSON string.
 
 ```sh
-revision=$(ubus call owrtpc edit_snapshot | jsonfilter -e '@.revision')
-ubus call owrtpc profile_create "$(cat <<EOF
+revision=$(ubus call profiletime edit_snapshot | jsonfilter -e '@.revision')
+ubus call profiletime profile_create "$(cat <<EOF
 {
   "expected_revision": "$revision",
   "name": "Oliver",
@@ -169,9 +170,9 @@ internet access for devices assigned to the profile. Resuming clears the manual
 pause, with time limits and scheduled pauses still in effect.
 
 ```sh
-ubus call owrtpc set_block '{"profile":"SECTION_ID","blocked":true}'
-ubus call owrtpc set_block '{"profile":"SECTION_ID","blocked":false}'
-ubus call owrtpc status
+ubus call profiletime set_block '{"profile":"SECTION_ID","blocked":true}'
+ubus call profiletime set_block '{"profile":"SECTION_ID","blocked":false}'
+ubus call profiletime status
 ```
 
 See the [router API reference](docs/API.md) for methods, payloads and permissions.
@@ -179,8 +180,9 @@ See the [router API reference](docs/API.md) for methods, payloads and permission
 ## Project status
 
 This is an early MVP. Test it on a non-critical router before relying on it.
-MAC-address based identity is appropriate for a home-network control, but a
-client that can change or spoof its MAC address can bypass it.
+ProfileTime applies rules to the MAC address assigned to each device. A device
+that switches to a different address needs to be assigned again. A fixed private
+Wi-Fi address for the home network works as long as it stays the same.
 
 Firewall software/hardware flow offloading must currently be disabled so every
 forwarded packet reaches the accounting hook. See the architecture notes for

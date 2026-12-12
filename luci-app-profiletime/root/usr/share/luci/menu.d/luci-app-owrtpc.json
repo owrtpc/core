@@ -1,8 +1,0 @@
-{
-	"admin/services/owrtpc": {
-		"title": "ProfileTime",
-		"order": 40,
-		"action": { "type": "view", "path": "owrtpc/profiles-v2" },
-		"depends": { "acl": [ "owrtpc" ] }
-	}
-}

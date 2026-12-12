@@ -16,7 +16,7 @@ docker compose -f docker/compose.yml up -d
 Open <http://localhost:8080/> and log in with:
 
 - username: `root`
-- password: `owrtpc`
+- password: `profiletime`
 
 Stop the environment with:
 

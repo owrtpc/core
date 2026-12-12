@@ -4,7 +4,6 @@ config globals 'main'
 	option activity_threshold_bytes '131072'
 	option activity_confirm_window '300'
 	option activity_idle_timeout '180'
-	option checkpoint_interval '900'
 	list monitored_network 'wan'
 	list monitored_network 'wan6'
 

@@ -39,7 +39,7 @@ not evidence that the router service is reachable.
 Software and hardware flow offloading must both be disabled for ProfileTime traffic
 accounting. In LuCI, inspect **Network > Firewall > General Settings**. Firmware
 with a separate acceleration feature requires its vendor-specific check too.
-Verify `owrtpcctl validate`, `owrtpcctl status` and `owrtpcctl diagnostics` after
+Verify `profiletimectl validate`, `profiletimectl status` and `profiletimectl diagnostics` after
 the change. See [the accounting limitation](ARCHITECTURE.md#flow-offloading).
 
 ## Compare the HTTPS certificate fingerprint
@@ -83,9 +83,8 @@ never accept an unexpected replacement merely to dismiss the error.
 **The app does not require the router administrator account.** An administrator
 sets up a dedicated rpcd API account once; the app then signs in with that
 account's own username/password over HTTPS. It does not need an SSH/Unix login.
-The scoped account reads require ProfileTime **0.5.1 or later**: older packages
-omit the HTTP UCI read-method grant and can reject these accounts even when
-their per-configuration read permissions are set correctly.
+Use core **0.5.5 or later** with a mobile build that supports the
+`profiletime` RPC object.
 
 | Account permissions | App behavior |
 | --- | --- |
@@ -116,10 +115,10 @@ the password at its prompt. Keep the resulting hash private too.
 Back up `/etc/config/rpcd`, then add one new login section using an editor:
 
 ```uci
-config login 'owrtpc_mobile'
-        option username 'owrtpc-mobile'
+config login 'profiletime_mobile'
+        option username 'profiletime-mobile'
         option password 'REPLACE_WITH_THE_GENERATED_PASSWORD_HASH'
-        list read 'owrtpc'
+        list read 'profiletime'
 ```
 
 Replace the entire placeholder with the generated hash, preserving single
@@ -128,14 +127,14 @@ password, a shared example password, `$p$root`, or wildcard grants. This is
 initially a read-only account. To allow this user to manage profiles, add:
 
 ```uci
-        list write 'owrtpc'
+        list write 'profiletime'
 ```
 
 The write grant includes ProfileTime quick actions, profile transactions and reset
 of **all ProfileTime data**. It does not grant firewall/network configuration writes.
 The read grant includes profiles, device discovery and relevant configuration
 reads; it is not an account restricted to one child's profile. See the exact
-[backend ACL](../profiletime/files/usr/share/rpcd/acl.d/owrtpc.json).
+[backend ACL](../profiletime/files/usr/share/rpcd/acl.d/profiletime.json).
 
 Protect `/etc/config/rpcd` with owner-only permissions, save the file, and restart
 rpcd during a maintenance window. Existing web/mobile sessions may end:
@@ -154,7 +153,7 @@ a feature advertised by the router is not permission to use it.
 
 | Backend capability | Current mobile behavior |
 | --- | --- |
-| No `owrtpc-mobile` API, or unsupported major | Connection is incompatible; update using a supported matching release |
+| No `profiletime-mobile` API, or unsupported major | Connection is incompatible; update using a supported matching release |
 | API major 1 without a particular transaction feature | That profile mutation is unavailable; no fallback to generic UCI writes |
 | `profile-edit-transaction` / API 1.3 | Existing-profile editing, subject to account permissions |
 | `profile-create-transaction` / API 1.4 | Profile creation, subject to account permissions |

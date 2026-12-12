@@ -5,17 +5,17 @@
 'require uci';
 'require rpc';
 'require ui';
-'require owrtpc.devices as devices';
+'require profiletime.devices as devices';
 
-var callStatus = rpc.declare({ object: 'owrtpc', method: 'status', expect: { '': {} } });
-var callCapabilities = rpc.declare({ object: 'owrtpc', method: 'capabilities', expect: { '': {} } });
-var callSetEnabled = rpc.declare({ object: 'owrtpc', method: 'set_enabled', params: [ 'profile', 'enabled' ], expect: { '': {} } });
-var callSetBlock = rpc.declare({ object: 'owrtpc', method: 'set_block', params: [ 'profile', 'blocked' ], expect: { '': {} } });
-var callAddTime = rpc.declare({ object: 'owrtpc', method: 'add_time', params: [ 'profile', 'minutes' ], expect: { '': {} } });
-var callRefresh = rpc.declare({ object: 'owrtpc', method: 'refresh', expect: { '': {} } });
-var callFullReset = rpc.declare({ object: 'owrtpc', method: 'reset', params: [ 'confirmation' ], expect: { '': {} } });
+var callStatus = rpc.declare({ object: 'profiletime', method: 'status', expect: { '': {} } });
+var callCapabilities = rpc.declare({ object: 'profiletime', method: 'capabilities', expect: { '': {} } });
+var callSetEnabled = rpc.declare({ object: 'profiletime', method: 'set_enabled', params: [ 'profile', 'enabled' ], expect: { '': {} } });
+var callSetBlock = rpc.declare({ object: 'profiletime', method: 'set_block', params: [ 'profile', 'blocked' ], expect: { '': {} } });
+var callAddTime = rpc.declare({ object: 'profiletime', method: 'add_time', params: [ 'profile', 'minutes' ], expect: { '': {} } });
+var callRefresh = rpc.declare({ object: 'profiletime', method: 'refresh', expect: { '': {} } });
+var callFullReset = rpc.declare({ object: 'profiletime', method: 'reset', params: [ 'confirmation' ], expect: { '': {} } });
 var callResetAccess = rpc.declare({ object: 'session', method: 'access', params: [ 'scope', 'object', 'function' ], expect: { access: false } });
-var callDevices = rpc.declare({ object: 'owrtpc', method: 'devices', expect: { devices: {} } });
+var callDevices = rpc.declare({ object: 'profiletime', method: 'devices', expect: { devices: {} } });
 
 function formatDuration(seconds) {
 	seconds = Math.max(0, Number(seconds) || 0);
@@ -45,7 +45,7 @@ function deviceLabel(device) {
 
 function configuredDevices() {
 	var result = [];
-	uci.sections('owrtpc', 'profile').forEach(function(profile) {
+	uci.sections('profiletime', 'profile').forEach(function(profile) {
 		var values = Array.isArray(profile.device) ? profile.device : [ profile.device ];
 		values.filter(Boolean).forEach(function(mac) { result.push(canonicalMac(mac)); });
 	});
@@ -103,14 +103,14 @@ function bindDeviceAutocomplete(option, deviceMap, assignments) {
 }
 
 function scheduleValue(sectionId, schedule, option, legacyOption, fallback) {
-	var value = uci.get('owrtpc', sectionId, schedule + '_' + option);
+	var value = uci.get('profiletime', sectionId, schedule + '_' + option);
 	if (value == null || value === '')
-		value = uci.get('owrtpc', sectionId, legacyOption);
+		value = uci.get('profiletime', sectionId, legacyOption);
 	return value == null || value === '' ? fallback : value;
 }
 
 function periodValue(sectionId, period, compatibilitySchedule, option, legacyOption, fallback) {
-	var value = uci.get('owrtpc', sectionId, period + '_' + option);
+	var value = uci.get('profiletime', sectionId, period + '_' + option);
 	return value == null || value === ''
 		? scheduleValue(sectionId, compatibilitySchedule, option, legacyOption, fallback)
 		: value;
@@ -123,7 +123,7 @@ function validateTime(value, example) {
 
 function queueNotification(message) {
 	try {
-		window.sessionStorage.setItem('owrtpc-notification', message);
+		window.sessionStorage.setItem('profiletime-notification', message);
 	}
 	catch (error) {
 		ui.addNotification(null, E('p', {}, [ message ]), 'info');
@@ -138,8 +138,8 @@ function reloadWithNotification(message) {
 function showQueuedNotification() {
 	var message = null;
 	try {
-		message = window.sessionStorage.getItem('owrtpc-notification');
-		window.sessionStorage.removeItem('owrtpc-notification');
+		message = window.sessionStorage.getItem('profiletime-notification');
+		window.sessionStorage.removeItem('profiletime-notification');
 	}
 	catch (error) {}
 	if (message)
@@ -193,13 +193,13 @@ return view.extend({
 				busy = true;
 				reset.disabled = cancel.disabled = confirmation.disabled = true;
 				return uci.changes().then(function(changes) {
-					if (changes.owrtpc && changes.owrtpc.length)
+					if (changes.profiletime && changes.profiletime.length)
 						throw new Error(_('Apply or discard pending ProfileTime changes before resetting.'));
 					ui.showModal(_('Resetting ProfileTime…'), [
 						E('p', { 'class': 'spinning' }, _('Please wait while ProfileTime resets its data and restarts.'))
 					]);
 					// Use the existing RPC phrase for compatibility with installed backends.
-					return callFullReset('RESET OWRTPC');
+					return callFullReset('RESET PROFILETIME');
 				}).then(function(result) {
 					if (!result.success)
 						throw new Error(result.error || _('ProfileTime reset failed.'));
@@ -226,9 +226,9 @@ return view.extend({
 
 	load: function() {
 		return Promise.all([
-			uci.load('owrtpc'), uci.load('firewall'), callStatus(),
+			uci.load('profiletime'), uci.load('firewall'), callStatus(),
 			callDevices().catch(function() { return {}; }),
-			callResetAccess('ubus', 'owrtpc', 'reset').catch(function() { return false; }),
+			callResetAccess('ubus', 'profiletime', 'reset').catch(function() { return false; }),
 			callCapabilities().catch(function() { return {}; })
 		]);
 	},
@@ -251,7 +251,7 @@ return view.extend({
 		var deviceMap = {};
 		deviceList.forEach(function(device) { deviceMap[device.mac] = device; });
 		var assignments = {};
-		uci.sections('owrtpc', 'profile').forEach(function(profile) {
+		uci.sections('profiletime', 'profile').forEach(function(profile) {
 			var values = Array.isArray(profile.device) ? profile.device : [ profile.device ];
 			values.filter(Boolean).forEach(function(mac) {
 				assignments[canonicalMac(mac)] = profile['.name'];
@@ -259,7 +259,7 @@ return view.extend({
 		});
 		var firewallDefaults = uci.sections('firewall', 'defaults')[0] || {};
 		var flowOffloading = firewallDefaults.flow_offloading === '1' || firewallDefaults.flow_offloading_hw === '1';
-		var m = new form.Map('owrtpc', _('ProfileTime'),
+		var m = new form.Map('profiletime', _('ProfileTime'),
 			_('Daily time belongs to a profile and is cumulative across all of its devices. Two active devices consume twice as fast.'));
 		var g = m.section(form.NamedSection, 'main', 'globals', _('Engine settings'));
 		g.addremove = false;
@@ -277,11 +277,6 @@ return view.extend({
 		o.default = '131072';
 		o.rmempty = false;
 		o.description = _('Traffic below this threshold is treated as standby activity. The default is 128 KiB per sample.');
-		o = g.option(form.Value, 'checkpoint_interval', _('State checkpoint (seconds)'));
-		o.datatype = 'range(300,86400)';
-		o.default = '900';
-		o.rmempty = false;
-		o.description = _('Longer intervals reduce flash writes but can lose more usage after a sudden power loss.');
 		o = g.option(form.DynamicList, 'monitored_network', _('Internet networks'));
 		o.default = [ 'wan', 'wan6' ];
 		o.rmempty = false;
@@ -311,7 +306,7 @@ return view.extend({
 		});
 		bindDeviceAutocomplete(o, deviceMap, assignments);
 		o.textvalue = function(sectionId) {
-			var values = uci.get('owrtpc', sectionId, 'device') || [];
+			var values = uci.get('profiletime', sectionId, 'device') || [];
 			if (!Array.isArray(values))
 				values = [ values ];
 			var rows = values.filter(Boolean).map(function(value) {
@@ -349,7 +344,7 @@ return view.extend({
 		o = s.option(form.DummyValue, '_bedtime', _('Down time'));
 		o.modalonly = false;
 		o.cfgvalue = function(sectionId) {
-			if (uci.get('owrtpc', sectionId, 'downtime_enabled') === '0')
+			if (uci.get('profiletime', sectionId, 'downtime_enabled') === '0')
 				return _('Disabled');
 			var period = status[sectionId] ? status[sectionId].bedtime_period : 'sun_thu';
 			var compatibilitySchedule = period === 'fri_sat' ? 'weekend' : 'weekday';
@@ -398,7 +393,7 @@ return view.extend({
 		o.modalonly = true;
 		o.description = _('When disabled, only the scheduled pause is ignored. Daily time and manual blocks still apply. Saved hours are kept.');
 		o.cfgvalue = function(sectionId) {
-			var saved = uci.get('owrtpc', sectionId, 'downtime_enabled');
+			var saved = uci.get('profiletime', sectionId, 'downtime_enabled');
 			if (saved != null) return saved;
 			return [ ['sun_thu', 'weekday'], ['fri_sat', 'weekend'] ].some(function(period) {
 				return periodValue(sectionId, period[0], period[1], 'bedtime_start', 'bedtime_start', '') &&
@@ -456,8 +451,8 @@ return view.extend({
 		s.renderRowActions = function(sectionId) {
 			var actions = form.GridSection.prototype.renderRowActions.call(gridSection, sectionId, _('Edit'));
 			var profile = status[sectionId] || {};
-			var profileName = profile.name || uci.get('owrtpc', sectionId, 'name') || sectionId;
-			var isEnabled = uci.get('owrtpc', sectionId, 'enabled') !== '0';
+			var profileName = profile.name || uci.get('profiletime', sectionId, 'name') || sectionId;
+			var isEnabled = uci.get('profiletime', sectionId, 'enabled') !== '0';
 			var isBlocked = profile.manual_blocked === true;
 			var timeActionsDisabled = !isEnabled || isBlocked || profile.reason === 'bedtime';
 			var disabledTitle = profile.reason === 'bedtime' ? _('Extra time is unavailable during down time') :

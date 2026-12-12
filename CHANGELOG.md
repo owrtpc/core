@@ -6,6 +6,18 @@ project intends to follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.5.5] - 2026-12-12
+
+### Changed
+
+- Use `profiletime` for the router service, UCI configuration, ubus API and
+  firewall integration. The command-line tool is `profiletimectl`. The updated
+  mobile app and LuCI package use the renamed API.
+- Keep live usage in RAM and save it at an orderly service stop. A sudden loss
+  of power can lose usage recorded since the last save.
+- Scope the standalone API grant to ProfileTime. LuCI owns its additional
+  configuration permissions.
+
 ## [0.5.4] - 2026-12-12
 
 ### Fixed

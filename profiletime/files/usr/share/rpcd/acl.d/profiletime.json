@@ -1,29 +1,26 @@
 {
-	"owrtpc": {
+	"profiletime": {
 		"description": "Grant access to ProfileTime parental control",
 		"read": {
 			"ubus": {
-				"uci": ["get"],
-				"owrtpc": [
+				"uci": [
+					"get"
+				],
+				"profiletime": [
 					"capabilities",
 					"devices",
 					"edit_snapshot",
 					"status",
 					"validate"
-				],
-				"luci-rpc": [
-					"getDHCPLeases",
-					"getHostHints"
 				]
 			},
 			"uci": [
-				"firewall",
-				"owrtpc"
+				"profiletime"
 			]
 		},
 		"write": {
 			"ubus": {
-				"owrtpc": [
+				"profiletime": [
 					"add_time",
 					"profile_apply",
 					"profile_create",
@@ -33,20 +30,8 @@
 					"set_block",
 					"refresh",
 					"reset"
-				],
-				"uci": [
-					"add",
-					"apply",
-					"confirm",
-					"delete",
-					"order",
-					"rename",
-					"set"
 				]
-			},
-			"uci": [
-				"owrtpc"
-			]
+			}
 		}
 	}
 }

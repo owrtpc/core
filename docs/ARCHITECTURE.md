@@ -2,17 +2,17 @@
 
 ## Components
 
-1. **LuCI UI** edits the `owrtpc` UCI configuration and calls the `owrtpc`
+1. **LuCI UI** edits the `profiletime` UCI configuration and calls the `profiletime`
    rpcd object for live status and quick actions.
 2. **rpcd plugin** exposes read-only status, validation, refresh and the
    explicit quick block action. Its backend-owned ACL limits access to authenticated clients granted the
    ProfileTime permission, independently of LuCI. Device discovery is supplied by
    the standalone `rpcd-mod-luci` dependency.
-3. **owrtpcd** samples traffic periodically and asks `owrtpcctl` to reconcile
+3. **profiletimed** samples traffic periodically and asks `profiletimectl` to reconcile
    policy.
-4. **owrtpcctl** is the single policy engine. It validates assignments, accounts
+4. **profiletimectl** is the single policy engine. It validates assignments, accounts
    active device time, evaluates manual/bedtime/quota blocks, and atomically
-   replaces the dedicated `inet owrtpc` nftables table.
+   replaces the dedicated `inet profiletime` nftables table.
 5. **firewall4 include** restores the dedicated table whenever firewall4 is
    reloaded.
 
@@ -69,28 +69,17 @@ a router cannot observe a generic device's physical power or display state.
 Every committed interval is also attributed to the originating MAC in a
 per-device diagnostic counter. The sum is not used for policy decisions: quota
 enforcement continues to read the cumulative profile counter only. The
-owrtpcctl diagnostics command exposes attribution, activity state and the last
+profiletimectl diagnostics command exposes attribution, activity state and the last
 sample metadata. Candidate, start and stop transitions are written to the
-owrtpc system log without logging every sampling interval.
+profiletime system log without logging every sampling interval.
 
-Runtime usage and same-day extra-time credit live in `/tmp/owrtpc`. They are
-checkpointed to `/etc/owrtpc/state` at a configurable interval (15 minutes by
-default), trading at most one checkpoint interval of usage after sudden power
-loss for lower flash wear. A numeric quick action derives a temporary limit
-from the usage already consumed, leaving the selected one or four hours
-available from that action. A later numeric action replaces the remaining
-temporary credit instead of stacking it; the unused base allowance is never
-shortened. All Day makes the current day temporarily unlimited. Both modes are
-deleted when the active bedtime window begins and at the next local
-calendar-day boundary, so neither can carry into another allowance. An
-overnight bedtime remains attached to the evening when it started: for example,
-Saturday morning continues Friday night's Friday–Saturday window, while Sunday
-evening uses the Sunday–Thursday window. All dates and bedtime rules use the
-router's configured local timezone.
+Runtime usage and same-day extra-time credit live in `/tmp/profiletime`. They are
+saved to `/etc/profiletime/state` on an orderly service stop or shutdown. An
+unexpected power loss can discard usage recorded since the last save.
 
 ## Enforcement
 
-The `inet owrtpc` table installs a forward hook before the normal firewall
+The `inet profiletime` table installs a forward hook before the normal firewall
 filter priority. Rules first drop source MAC addresses currently blocked by any
 reason, then count forwarded bytes for enabled, assigned devices. A profile is
 blocked when at least one of these applies:
@@ -106,8 +95,9 @@ set in the engine settings.
 The optional `monitored_device` list bypasses logical-network resolution and is
 intended primarily for containers and diagnostics.
 
-MAC randomization or spoofing can evade MAC-based identity. Future versions can
-optionally couple device identity to DHCP reservations and Wi-Fi station data.
+The policy follows the MAC address assigned to the profile. A device with a new
+MAC address needs a fresh assignment. Hostnames and IP addresses are used for
+display because they can change and can be shared by different devices.
 
 ### Flow offloading
 

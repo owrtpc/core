@@ -2,10 +2,10 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 set -eu
 PROJECT_DIR=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
-work=$(mktemp -d /tmp/owrtpc-state-security.XXXXXX)
+work=$(mktemp -d /tmp/profiletime-state-security.XXXXXX)
 trap 'rm -rf "$work"' EXIT
-export OWRTPC_TEST_MODE=1 OWRTPC_FUNCTIONS_LIB="$PROJECT_DIR/tests/functions.stub.sh"
-. "$PROJECT_DIR/profiletime/files/usr/sbin/owrtpcctl"
+export PROFILETIME_TEST_MODE=1 PROFILETIME_FUNCTIONS_LIB="$PROJECT_DIR/tests/functions.stub.sh"
+. "$PROJECT_DIR/profiletime/files/usr/sbin/profiletimectl"
 STATE_DIR="$work/state"
 PERSIST_DIR="$work/persist"
 mkdir "$work/victim"

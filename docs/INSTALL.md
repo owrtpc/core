@@ -5,7 +5,7 @@ ProfileTime is distributed in two packages:
 | Package | Contents | Required by |
 | --- | --- | --- |
 | `profiletime` | Service, policy engine, CLI, UCI, firewall integration, RPC APIs and shared ACLs | All installations |
-| `luci-app-profiletime` | LuCI JavaScript, menu and translation sources | Optional web interface |
+| `luci-app-profiletime` | LuCI JavaScript, menu, permissions and translation sources | Optional web interface |
 
 ## Install from the package list
 
@@ -33,9 +33,9 @@ then run the commands below with your release filenames:
 cp /tmp/owrtpc-release.pem /etc/apk/keys/owrtpc-release.pem
 chmod 0644 /etc/apk/keys/owrtpc-release.pem
 apk update
-apk verify /tmp/profiletime-0.5.4.apk
+apk verify /tmp/profiletime-0.5.5.apk
 # If you downloaded the LuCI package:
-apk verify /tmp/luci-app-profiletime-0.5.4.apk
+apk verify /tmp/luci-app-profiletime-0.5.5.apk
 ```
 
 Use the [release public key](../keys/owrtpc-release.pem). Keep signature verification enabled.
@@ -43,9 +43,9 @@ Use the [release public key](../keys/owrtpc-release.pem). Keep signature verific
 ### Install over SSH
 
 ```sh
-apk add /tmp/profiletime-0.5.4.apk
+apk add /tmp/profiletime-0.5.5.apk
 # Optional:
-apk add /tmp/luci-app-profiletime-0.5.4.apk
+apk add /tmp/luci-app-profiletime-0.5.5.apk
 ```
 
 For a backend-only installation, stop after the first command. Local CLI and
@@ -58,9 +58,9 @@ including flow-offloading requirements and the core/mobile compatibility table.
 
 After trusting the release public key, open **System > Software** (called
 **Package Manager** on some LuCI versions), select **Upload Package**, and
-upload `profiletime-0.5.4.apk`. Wait for successful installation and
+upload `profiletime-0.5.5.apk`. Wait for successful installation and
 resolution of its dependencies. Then upload
-`luci-app-profiletime-0.5.4.apk` in a second operation. Refresh LuCI and
+`luci-app-profiletime-0.5.5.apk` in a second operation. Refresh LuCI and
 open **Services > ProfileTime**.
 
 Install the core first. On an offline router, collect any missing OpenWrt
@@ -68,6 +68,10 @@ dependency APKs for its firmware and architecture. Resolve any dependency or
 signature errors before retrying.
 
 ## Update ProfileTime
+
+Version 0.5.5 starts with a new router configuration and RPC name. Earlier
+profiles are not imported automatically. If you use the mobile app, check that
+your installed app supports the `profiletime` API before changing the router.
 
 Back up the router configuration and keep the previous APKs for recovery. Check
 the new release notes, then use the same installation method to update the core
@@ -93,7 +97,7 @@ Network/Wi-Fi settings, other firewall rules, DHCP/device discovery, passwords,
 signing keys, existing backups and system logs remain. Export a backup first if
 you may need the data; reset does not create a hidden copy of the erased data.
 For a broken config that prevents the page loading, the root SSH equivalent is
-`owrtpcctl reset --confirm`. On any error or lost connection, check current
+`profiletimectl reset --confirm`. On any error or lost connection, check current
 status before retrying: reset may have already erased data. See [API.md](API.md)
 for details and concurrency limits.
 
@@ -101,14 +105,13 @@ for details and concurrency limits.
 
 ```sh
 apk info -e profiletime
-apk info --who-owns /usr/sbin/owrtpcctl
-owrtpcctl validate
-owrtpcctl status
-owrtpcctl diagnostics
-ubus call owrtpc status
-ubus call luci-rpc getHostHints
-ubus call luci-rpc getDHCPLeases
-nft list table inet owrtpc
+apk info --who-owns /usr/sbin/profiletimectl
+profiletimectl validate
+profiletimectl status
+profiletimectl diagnostics
+ubus call profiletime status
+ubus call profiletime devices
+nft list table inet profiletime
 ```
 
 ## Remove the optional web interface

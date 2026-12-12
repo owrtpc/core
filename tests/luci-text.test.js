@@ -4,8 +4,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const source = fs.readFileSync(path.join(__dirname,
-	'../luci-app-profiletime/htdocs/luci-static/resources/view/owrtpc/profiles-v2.js'), 'utf8');
-const payload = '<img src=x onerror="globalThis.owrtpcInjected=true">';
+	'../luci-app-profiletime/htdocs/luci-static/resources/view/profiletime/profiles-v2.js'), 'utf8');
+const payload = '<img src=x onerror="globalThis.profiletimeInjected=true">';
 String.prototype.format = function(...values) {
 	let i = 0;
 	return this.replace(/%[sd]/g, () => values[i++]);

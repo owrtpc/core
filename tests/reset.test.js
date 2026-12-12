@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const source = fs.readFileSync(path.join(__dirname,
-	'../luci-app-profiletime/htdocs/luci-static/resources/view/owrtpc/profiles-v2.js'), 'utf8');
+	'../luci-app-profiletime/htdocs/luci-static/resources/view/profiletime/profiles-v2.js'), 'utf8');
 String.prototype.format = function(value) { return this.replace('%s', value); };
 
 function descendants(node) {
@@ -82,10 +82,10 @@ function harness({ writable = true, changes = {}, response = { success: true }, 
 	await pending;
 	assert.equal(ok.calls.length, 1, 'double click sends exactly one reset');
 	assert.equal(ok.calls[0].spec.method, 'reset');
-	assert.deepEqual(ok.calls[0].args, ['RESET OWRTPC']);
+	assert.deepEqual(ok.calls[0].args, ['RESET PROFILETIME']);
 	assert.equal(ok.reloads, 1);
 	for (const options of [
-		{ changes: { owrtpc: [['set', 'main', 'enabled', '0']] } },
+		{ changes: { profiletime: [['set', 'main', 'enabled', '0']] } },
 		{ response: { success: false, error: 'Reset blocked' } },
 		{ reject: true }
 	]) {

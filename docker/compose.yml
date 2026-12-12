@@ -1,7 +1,7 @@
 services:
   router:
     image: ${OWRTPC_IMAGE:-owrtpc-openwrt:25.12.5-ax3000t}
-    container_name: owrtpc-openwrt-test
+    container_name: profiletime-openwrt-test
     platform: linux/arm64
     cap_add:
       - NET_ADMIN

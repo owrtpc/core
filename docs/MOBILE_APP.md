@@ -173,7 +173,7 @@ The connection flow asks only for information needed at that step:
    pairs again.
 5. Ask for username and password. "Remember on this device" is off by default.
 6. Log in, inspect the returned ACLs and query the ProfileTime compatibility
-   handshake. Explain separately when credentials are wrong, the `owrtpc` grant
+   handshake. Explain separately when credentials are wrong, the `profiletime` grant
    is missing or the backend is too old.
 
 Production V1 does not send credentials over cleartext HTTP. The setup guide
@@ -344,11 +344,11 @@ disabled.
 ### Required V1 compatibility handshake
 
 From r24 the backend exposes the authenticated, read-only
-`owrtpc.capabilities` compatibility handshake:
+`profiletime.capabilities` compatibility handshake:
 
 ```json
 {
-  "api": "owrtpc-mobile",
+  "api": "profiletime-mobile",
   "major": 1,
   "minor": 6,
   "backend_version": "0.4.0-r3",
@@ -380,34 +380,32 @@ V1 composes its view from the existing authenticated APIs:
 
 | Need | API |
 | --- | --- |
-| Live state, reasons and per-device usage | `owrtpc.status` |
-| Committed profiles/settings | `uci` reads limited to `owrtpc` |
-| Host names and addresses | `luci-rpc.getHostHints` |
-| Current DHCP leases | `luci-rpc.getDHCPLeases` |
-| Optional aliases | read-only `gl-client`, when present |
-| Validation and capabilities | `owrtpc.validate`, `owrtpc.capabilities` |
+| Live state, reasons and per-device usage | `profiletime.status` |
+| Committed profiles/settings | `uci` reads limited to `profiletime` |
+| Device MAC addresses, names and observed IP addresses | `profiletime.devices` |
+| Validation and capabilities | `profiletime.validate`, `profiletime.capabilities` |
 
 The repository layer normalizes these responses into one immutable snapshot.
-Missing optional alias data never fails the screen. A missing discovery method
-shows configured MACs and explains that device discovery is unavailable.
+If discovery is unavailable, the app still shows the MAC addresses already
+assigned to the profile.
 
 ### Quick writes
 
-The app uses the existing `owrtpc.set_enabled`, `owrtpc.set_block` and
-`owrtpc.add_time` methods. Each request has a client-side operation ID only for
+The app uses the existing `profiletime.set_enabled`, `profiletime.set_block` and
+`profiletime.add_time` methods. Each request has a client-side operation ID only for
 diagnostics; the current server methods are not idempotent by key. Consequently,
 the app never retries a write automatically after an unknown result. It reads
-`owrtpc.status` and asks the user before any further action.
+`profiletime.status` and asks the user before any further action.
 
 ### Configuration apply
 
 Backends advertising `profile-edit-transaction` use the backend-owned edit
 snapshot and compare-and-apply operation:
 
-1. Read `owrtpc.edit_snapshot`, retaining its revision with the local draft.
+1. Read `profiletime.edit_snapshot`, retaining its revision with the local draft.
 2. Build and validate the complete local draft without changing the router.
 3. Submit the complete profile and retained revision to
-   `owrtpc.profile_apply`.
+   `profiletime.profile_apply`.
 4. Treat `conflicting_edit` as a stale draft and never automatically retry it.
 5. Read live status and a new edit snapshot, then report success only when both
    match the submitted draft.
@@ -419,7 +417,7 @@ files contain new values but not the values they replace, so a separate
 preflight read cannot make a later `uci.apply` compare-and-set atomic.
 
 Backends advertising `profile-create-transaction` accept the same complete
-draft through `owrtpc.profile_create`, without a client-selected section. The
+draft through `profiletime.profile_create`, without a client-selected section. The
 backend allocates the anonymous UCI section and returns it on success. Creation
 uses the edit snapshot revision, enforces one profile per device and shares the
 same validation, policy refresh and restore-on-failure boundary as editing.
@@ -431,10 +429,10 @@ testing, not as an enabled production write path:
 1. Build and validate a complete local draft without changing the router.
 2. Re-read committed configuration immediately before writing and stop if the
    edited profile changed since the draft was opened.
-3. Stage only the minimal `owrtpc` UCI add/set/delete/order operations in the
+3. Stage only the minimal `profiletime` UCI add/set/delete/order operations in the
    app's rpcd session.
 4. Invoke UCI apply with rollback enabled and a bounded timeout.
-5. Invoke `owrtpc.refresh`, then read `owrtpc.status` and the committed UCI
+5. Invoke `profiletime.refresh`, then read `profiletime.status` and the committed UCI
    configuration.
 6. Confirm only when the new configuration and policy state match the draft.
 7. If any step after apply is ambiguous or fails, do not claim success and do
@@ -655,7 +653,7 @@ not evidence that either platform has already passed physical-device gates.
 
 ### M0 - Contract and security spike (implemented foundations; device gates open)
 
-- add and test the authenticated `owrtpc.capabilities` handshake in `core`
+- add and test the authenticated `profiletime.capabilities` handshake in `core`
   (implemented and included in released packages);
 - document exact JSON-RPC fixtures and UCI apply/confirm semantics;
 - choose the certificate-pairing setup and write the router HTTPS guide;
@@ -693,7 +691,7 @@ unknown write automatically.
   recovery;
 - test the one-profile-per-device invariant against LuCI edits.
 
-Ordering uses `owrtpc.profiles_reorder` with the complete ordered section list
+Ordering uses `profiletime.profiles_reorder` with the complete ordered section list
 and snapshot revision. The app offers labelled move controls and an explicit
 apply/discard flow, submits once and verifies committed plus live order. A
 conflict or unknown result requires reopening the screen. The backend persists

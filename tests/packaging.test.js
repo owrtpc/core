@@ -16,45 +16,48 @@ for (const dep of ['rpcd', 'firewall4', 'nftables-json', 'jshn', 'jsonfilter', '
 	assert.ok(core.match(/^  DEPENDS:=(.*)$/m)[1].split(/\s+/).includes('+' + dep), dep);
 assert.doesNotMatch(core.match(/^  DEPENDS:=(.*)$/m)[1], /\+(?:luci-|rpcd-mod-luci)/);
 assert.match(ui, /LUCI_DEPENDS:=\+luci-base \+profiletime/);
-assert.match(core, /\/etc\/config\/owrtpc\n\/etc\/owrtpc\/state\//);
+assert.match(core, /define Package\/profiletime\/conffiles\n\/etc\/config\/profiletime\nendef/);
 function files(dir) {
 	return fs.readdirSync(path.join(root, dir), { recursive: true })
 		.filter(f => fs.statSync(path.join(root, dir, f)).isFile()).sort();
 }
-assert.deepEqual(files('luci-app-profiletime/root'), ['usr/share/licenses/luci-app-profiletime/LICENSE', 'usr/share/luci/menu.d/luci-app-owrtpc.json']);
+assert.deepEqual(files('luci-app-profiletime/root'), ['usr/share/licenses/luci-app-profiletime/LICENSE', 'usr/share/luci/menu.d/luci-app-profiletime.json', 'usr/share/rpcd/acl.d/luci-app-profiletime.json']);
 assert.equal(read('profiletime/LICENSE'), read('LICENSE'));
 assert.equal(read('luci-app-profiletime/root/usr/share/licenses/luci-app-profiletime/LICENSE'), read('LICENSE'));
 assert.match(core, /PKG_LICENSE:=GPL-3\.0-or-later/);
 assert.match(ui, /PKG_LICENSE:=GPL-3\.0-or-later/);
 assert.ok(core.includes('$(INSTALL_DATA) ./LICENSE $(1)/usr/share/licenses/profiletime/LICENSE'));
 const backendFiles = files('profiletime/files');
-assert.ok(backendFiles.includes('usr/libexec/rpcd/owrtpc'));
-assert.ok(backendFiles.includes('etc/init.d/owrtpc'));
+assert.ok(backendFiles.includes('usr/libexec/rpcd/profiletime'));
+assert.ok(backendFiles.includes('etc/init.d/profiletime'));
 assert.ok(!backendFiles.some(f => f.includes('luci/') || f.includes('htdocs/')));
-const acl = JSON.parse(read('profiletime/files/usr/share/rpcd/acl.d/owrtpc.json'));
-assert.deepEqual(Object.keys(acl), ['owrtpc']);
-const menu = JSON.parse(read('luci-app-profiletime/root/usr/share/luci/menu.d/luci-app-owrtpc.json'));
-assert.deepEqual(menu['admin/services/owrtpc'].depends.acl, ['owrtpc']);
-assert.deepEqual(acl.owrtpc.write.uci, ['owrtpc']);
-assert.deepEqual(acl.owrtpc.read.ubus.uci, ['get']);
-assert.deepEqual(acl.owrtpc.read.uci, ['firewall', 'owrtpc']);
+const acl = JSON.parse(read('profiletime/files/usr/share/rpcd/acl.d/profiletime.json'));
+assert.deepEqual(Object.keys(acl), ['profiletime']);
+const menu = JSON.parse(read('luci-app-profiletime/root/usr/share/luci/menu.d/luci-app-profiletime.json'));
+assert.deepEqual(menu['admin/services/profiletime'].depends.acl, ['profiletime', 'luci-app-profiletime']);
+const uiAcl = JSON.parse(read('luci-app-profiletime/root/usr/share/rpcd/acl.d/luci-app-profiletime.json'))['luci-app-profiletime'];
+assert.deepEqual(uiAcl.write.uci, ['profiletime']);
+assert.deepEqual(uiAcl.read.uci, ['firewall']);
+assert.ok(!Object.hasOwn(acl.profiletime.write, 'uci'));
+assert.deepEqual(acl.profiletime.read.ubus.uci, ['get']);
+assert.deepEqual(acl.profiletime.read.uci, ['profiletime']);
 assert.ok(!Object.hasOwn(acl, 'unauthenticated'));
-assert.ok(acl.owrtpc.read.ubus['luci-rpc'].includes('getHostHints'));
-assert.ok(acl.owrtpc.read.ubus.owrtpc.includes('capabilities'));
-assert.ok(acl.owrtpc.read.ubus.owrtpc.includes('devices'));
-assert.ok(!acl.owrtpc.write.ubus.owrtpc.includes('devices'));
-assert.ok(acl.owrtpc.read.ubus.owrtpc.includes('edit_snapshot'));
-assert.ok(acl.owrtpc.write.ubus.owrtpc.includes('reset'));
-assert.ok(acl.owrtpc.write.ubus.owrtpc.includes('profile_apply'));
-assert.ok(acl.owrtpc.write.ubus.owrtpc.includes('profile_create'));
-assert.ok(acl.owrtpc.write.ubus.owrtpc.includes('profile_delete'));
-assert.ok(!acl.owrtpc.read.ubus.owrtpc.includes('profile_delete'));
-assert.ok(acl.owrtpc.write.ubus.owrtpc.includes('profiles_reorder'));
-assert.ok(!acl.owrtpc.read.ubus.owrtpc.includes('profiles_reorder'));
-assert.ok(!acl.owrtpc.read.ubus.owrtpc.includes('reset'));
-const rpcPlugin = read('profiletime/files/usr/libexec/rpcd/owrtpc');
+assert.ok(!Object.hasOwn(acl.profiletime.read.ubus, 'luci-rpc'));
+assert.ok(acl.profiletime.read.ubus.profiletime.includes('capabilities'));
+assert.ok(acl.profiletime.read.ubus.profiletime.includes('devices'));
+assert.ok(!acl.profiletime.write.ubus.profiletime.includes('devices'));
+assert.ok(acl.profiletime.read.ubus.profiletime.includes('edit_snapshot'));
+assert.ok(acl.profiletime.write.ubus.profiletime.includes('reset'));
+assert.ok(acl.profiletime.write.ubus.profiletime.includes('profile_apply'));
+assert.ok(acl.profiletime.write.ubus.profiletime.includes('profile_create'));
+assert.ok(acl.profiletime.write.ubus.profiletime.includes('profile_delete'));
+assert.ok(!acl.profiletime.read.ubus.profiletime.includes('profile_delete'));
+assert.ok(acl.profiletime.write.ubus.profiletime.includes('profiles_reorder'));
+assert.ok(!acl.profiletime.read.ubus.profiletime.includes('profiles_reorder'));
+assert.ok(!acl.profiletime.read.ubus.profiletime.includes('reset'));
+const rpcPlugin = read('profiletime/files/usr/libexec/rpcd/profiletime');
 for (const value of [
-	"json_add_string api 'owrtpc-mobile'",
+	"json_add_string api 'profiletime-mobile'",
 	'json_add_int major 1',
 	'json_add_int minor 8',
 	"json_add_string '' 'profiles.read'",
@@ -69,11 +72,11 @@ for (const value of [
 	"json_add_string '' 'profile-delete-transaction'"
 ]) assert.ok(rpcPlugin.includes(value), value);
 assert.match(rpcPlugin, /json_add_array devices/);
-assert.match(rpcPlugin, /"\$OWRTPCCTL" diagnostics/);
+assert.match(rpcPlugin, /"\$PROFILETIME_CTL" diagnostics/);
 assert.equal(ui.match(/^PKG_VERSION:=(.+)$/m)[1], packageVersion);
 assert.equal(ui.match(/^PKG_RELEASE:=(\d*)$/m)[1], packageRelease);
 assert.ok(ui.includes(`LUCI_EXTRA_DEPENDS:=profiletime (>=${packageLabel})`));
-const profileView = read('luci-app-profiletime/htdocs/luci-static/resources/view/owrtpc/profiles-v2.js');
+const profileView = read('luci-app-profiletime/htdocs/luci-static/resources/view/profiletime/profiles-v2.js');
 assert.match(profileView, /method: 'capabilities'/);
 assert.match(profileView, /ProfileTime core version %s/);
 for (const option of [

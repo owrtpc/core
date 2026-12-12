@@ -49,21 +49,21 @@ docker run --rm --privileged --platform linux/arm64 \
 		mkdir -p /work/rootfs/usr/local/bin
 		if [ "$OWRTPC_OVERLAY" = both ]; then
 			cp -a /project/profiletime/files/. /work/rootfs/
-			mkdir -p /work/rootfs/usr/share/owrtpc/defaults
-			cp /project/profiletime/files/etc/config/owrtpc /work/rootfs/usr/share/owrtpc/defaults/owrtpc
-			chmod 0755 /work/rootfs/usr/libexec/owrtpc-reset
+			mkdir -p /work/rootfs/usr/share/profiletime/defaults
+			cp /project/profiletime/files/etc/config/profiletime /work/rootfs/usr/share/profiletime/defaults/profiletime
+			chmod 0755 /work/rootfs/usr/libexec/profiletime-reset
 			cp -a /project/luci-app-profiletime/root/. /work/rootfs/
 			mkdir -p /work/rootfs/www
 			cp -a /project/luci-app-profiletime/htdocs/. /work/rootfs/www/
 		fi
-		cp /project/docker/entrypoint.sh /work/rootfs/usr/local/bin/owrtpc-docker-entrypoint
-		chmod 0755 /work/rootfs/usr/local/bin/owrtpc-docker-entrypoint
+		cp /project/docker/entrypoint.sh /work/rootfs/usr/local/bin/profiletime-docker-entrypoint
+		chmod 0755 /work/rootfs/usr/local/bin/profiletime-docker-entrypoint
 		tar --numeric-owner -cpf /output/rootfs.tar -C /work/rootfs .
 	'
 
 echo "Importing $IMAGE..."
 docker import --platform linux/arm64 \
-	--change 'ENTRYPOINT ["/usr/local/bin/owrtpc-docker-entrypoint"]' \
+	--change 'ENTRYPOINT ["/usr/local/bin/profiletime-docker-entrypoint"]' \
 	--change 'EXPOSE 80' \
 	--change 'ENV PATH=/usr/sbin:/usr/bin:/sbin:/bin' \
 	"$OUTPUT_DIR/rootfs.tar" "$IMAGE" >/dev/null

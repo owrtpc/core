@@ -9,28 +9,28 @@ PROCD_PID=''
 RPCD_PID=''
 
 cleanup() {
-	/etc/init.d/owrtpc stop 2>/dev/null || true
+	/etc/init.d/profiletime stop 2>/dev/null || true
 	[ -z "$RPCD_PID" ] || kill "$RPCD_PID" 2>/dev/null || true
 	[ -z "$PROCD_PID" ] || kill "$PROCD_PID" 2>/dev/null || true
 	[ -z "$UBUSD_PID" ] || kill "$UBUSD_PID" 2>/dev/null || true
 }
 trap cleanup EXIT INT TERM
 
-mkdir -p /tmp/lock /tmp/log /var/run/ubus /etc/owrtpc/state
+mkdir -p /tmp/lock /tmp/log /var/run/ubus /etc/profiletime/state
 
-# Test-only credential: root / owrtpc
-sed -i 's|^root:[^:]*:|root:$6$icD/b9YqGh.Hy.gL$z4f7n9yVotKFBaSppxrDde49rQPhGPRJKmiCWOj9RwLomeJD0Uv58DwKNfabtDXVT5cgZuHqe.WpK1j0aK7/v1:|' /etc/shadow
+# Test-only credential: root / profiletime
+sed -i 's|^root:[^:]*:|root:$6$profiletime-test$0dhAFg5n8BhvKx.oaNzSNa4.WuDia1S4G8fVw0EXunBR6RKOgM5fZ6LjFQkk5i9JRxuVfznVCSRU7kbpz8tEn/:|' /etc/shadow
 
-if [ -x /etc/uci-defaults/90-owrtpc ]; then
-	/etc/uci-defaults/90-owrtpc
+if [ -x /etc/uci-defaults/90-profiletime ]; then
+	/etc/uci-defaults/90-profiletime
 fi
 
 # netifd is intentionally not started in Docker. Use the container interface
 # directly while keeping wan/wan6 as the defaults in the distributable package.
-uci -q delete owrtpc.main.monitored_network || true
-uci -q delete owrtpc.main.monitored_device || true
-uci add_list owrtpc.main.monitored_device='eth0'
-uci commit owrtpc
+uci -q delete profiletime.main.monitored_network || true
+uci -q delete profiletime.main.monitored_device || true
+uci add_list profiletime.main.monitored_device='eth0'
+uci commit profiletime
 
 /sbin/ubusd -s "$UBUS_SOCKET" &
 UBUSD_PID=$!
@@ -41,10 +41,10 @@ while [ ! -S "$UBUS_SOCKET" ]; do
 	sleep 1
 done
 
-mkdir -p /tmp/owrtpc-empty-init
+mkdir -p /tmp/profiletime-empty-init
 /sbin/procd -s "$UBUS_SOCKET" \
-	-I /tmp/owrtpc-empty-init \
-	-R /tmp/owrtpc-empty-init \
+	-I /tmp/profiletime-empty-init \
+	-R /tmp/profiletime-empty-init \
 	-S &
 PROCD_PID=$!
 
@@ -59,9 +59,9 @@ done
 RPCD_PID=$!
 
 ubus -s "$UBUS_SOCKET" -t 30 wait_for service
-/etc/init.d/owrtpc start
+/etc/init.d/profiletime start
 
-echo 'OWRTPC test router ready at http://localhost:8080/ (root / owrtpc)'
+echo 'OWRTPC test router ready at http://localhost:8080/ (root / profiletime)'
 exec /usr/sbin/uhttpd -f \
 	-h /www \
 	-r 'OWRTPC Docker' \

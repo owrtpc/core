@@ -132,7 +132,7 @@ for (let method in [ 'ipv4leases', 'ipv6leases' ]) {
 	}
 }
 
-config.foreach('owrtpc', 'profile', (profile) => {
+config.foreach('profiletime', 'profile', (profile) => {
 	for (let mac in list(profile.device))
 		add(mac);
 });

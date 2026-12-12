@@ -4,16 +4,16 @@
 set -eu
 
 PROJECT_DIR=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
-TEST_ROOT=$(mktemp -d /tmp/owrtpc-tests.XXXXXX)
+TEST_ROOT=$(mktemp -d /tmp/profiletime-tests.XXXXXX)
 trap 'rm -rf "$TEST_ROOT"' EXIT INT TERM
 
-export OWRTPC_TEST_MODE=1
-export OWRTPC_FUNCTIONS_LIB="$PROJECT_DIR/tests/functions.stub.sh"
-export OWRTPC_STATE_DIR="$TEST_ROOT/state"
-export OWRTPC_PERSIST_DIR="$TEST_ROOT/persist"
+export PROFILETIME_TEST_MODE=1
+export PROFILETIME_FUNCTIONS_LIB="$PROJECT_DIR/tests/functions.stub.sh"
+export PROFILETIME_STATE_DIR="$TEST_ROOT/state"
+export PROFILETIME_PERSIST_DIR="$TEST_ROOT/persist"
 
 # shellcheck source=/dev/null
-. "$PROJECT_DIR/profiletime/files/usr/sbin/owrtpcctl"
+. "$PROJECT_DIR/profiletime/files/usr/sbin/profiletimectl"
 
 passed=0
 failed=0
@@ -31,8 +31,8 @@ assert_eq() {
 	fi
 }
 
-mkdir -p "$OWRTPC_STATE_DIR" "$OWRTPC_PERSIST_DIR"
-printf '%s\n' "$(date +%F)" > "$OWRTPC_STATE_DIR/date"
+mkdir -p "$PROFILETIME_STATE_DIR" "$PROFILETIME_PERSIST_DIR"
+printf '%s\n' "$(date +%F)" > "$PROFILETIME_STATE_DIR/date"
 
 assert_eq 1290 "$(time_minutes 21:30)" 'HH:MM conversion'
 is_bedtime 21:30 07:00 "$(time_minutes 23:00)" && bedtime_late=yes || bedtime_late=no
@@ -206,35 +206,35 @@ config_get() {
 	eval "$variable=\$value"
 }
 
-export OWRTPC_NOW_HHMM=12:00
-export OWRTPC_DAY_OF_WEEK=1
+export PROFILETIME_NOW_HHMM=12:00
+export PROFILETIME_DAY_OF_WEEK=1
 assert_eq mon_thu "$(current_allowance_period)" 'Monday selects the Monday-Thursday allowance'
-export OWRTPC_DAY_OF_WEEK=5
+export PROFILETIME_DAY_OF_WEEK=5
 assert_eq fri_sun "$(current_allowance_period)" 'Friday selects the Friday-Sunday allowance'
 assert_eq none "$(profile_reason children)" 'Friday uses the larger Friday-Sunday allowance'
-export OWRTPC_DAY_OF_WEEK=4
+export PROFILETIME_DAY_OF_WEEK=4
 assert_eq quota "$(profile_reason children)" 'Thursday uses the Monday-Thursday allowance'
 
-export OWRTPC_NOW_HHMM=08:00
-export OWRTPC_DAY_OF_WEEK=5
+export PROFILETIME_NOW_HHMM=08:00
+export PROFILETIME_DAY_OF_WEEK=5
 profile_bedtime_active children && bedtime_friday_morning=yes || bedtime_friday_morning=no
 assert_eq no "$bedtime_friday_morning" 'Friday morning does not use the upcoming Friday-night hours'
-export OWRTPC_DAY_OF_WEEK=6
+export PROFILETIME_DAY_OF_WEEK=6
 profile_bedtime_active children && bedtime_saturday_morning=yes || bedtime_saturday_morning=no
 assert_eq yes "$bedtime_saturday_morning" 'Saturday morning continues the Friday-night bedtime'
 assert_eq fri_sat "$(profile_bedtime_period children)" 'Saturday morning reports the Friday-Saturday bedtime group'
-export OWRTPC_DAY_OF_WEEK=7
+export PROFILETIME_DAY_OF_WEEK=7
 profile_bedtime_active children && bedtime_sunday_morning=yes || bedtime_sunday_morning=no
 assert_eq yes "$bedtime_sunday_morning" 'Sunday morning continues the Saturday-night bedtime'
 status_row=$(status_profile children)
 assert_eq fri_sun "$(printf '%s\n' "$status_row" | cut -f11)" 'status exposes the independent allowance period'
 assert_eq fri_sat "$(printf '%s\n' "$status_row" | cut -f12)" 'status exposes the overnight bedtime period'
-export OWRTPC_DAY_OF_WEEK=1
+export PROFILETIME_DAY_OF_WEEK=1
 profile_bedtime_active children && bedtime_monday_morning=yes || bedtime_monday_morning=no
 assert_eq no "$bedtime_monday_morning" 'Monday morning ends with the Sunday-night school schedule'
 
-export OWRTPC_NOW_HHMM=22:00
-export OWRTPC_DAY_OF_WEEK=7
+export PROFILETIME_NOW_HHMM=22:00
+export PROFILETIME_DAY_OF_WEEK=7
 assert_eq sun_thu "$(profile_bedtime_period children)" 'Sunday evening selects the Sunday-Thursday bedtime group'
 assert_eq bedtime "$(profile_reason children)" 'Sunday evening uses school-night bedtime hours'
 TEST_DOWNTIME_ENABLED=0
@@ -250,10 +250,10 @@ TEST_DOWNTIME_ENABLED=1
 assert_eq bedtime "$(profile_reason children)" 're-enabled down time enforces preserved hours'
 set_used children 180
 
-export OWRTPC_DAY_OF_WEEK=5
+export PROFILETIME_DAY_OF_WEEK=5
 assert_eq none "$(profile_reason children)" 'Friday evening stays allowed until the later bedtime'
 
-export OWRTPC_DAY_OF_WEEK=1
+export PROFILETIME_DAY_OF_WEEK=1
 set_bonus children 3600
 set_all_day children
 TEST_PROFILE_ENABLED=0
@@ -264,22 +264,23 @@ TEST_PROFILE_ENABLED=1
 assert_eq bedtime "$(profile_reason children)" 'Monday bedtime uses Sunday-Thursday hours'
 assert_eq 0 "$(get_bonus children)" 'bedtime discards extra time after re-enabling'
 assert_eq 0 "$(get_all_day children)" 'bedtime ends All Day after re-enabling'
-export OWRTPC_DAY_OF_WEEK=6
+export PROFILETIME_DAY_OF_WEEK=6
 assert_eq weekend "$(current_schedule)" 'Saturday keeps the legacy weekend allowance label'
 assert_eq none "$(profile_reason children)" 'Saturday uses its own quota and later bedtime'
-export OWRTPC_NOW_HHMM=23:30
+export PROFILETIME_NOW_HHMM=23:30
 set_bonus children 3600
 set_all_day children
 checkpoint_state
 assert_eq bedtime "$(profile_reason children)" 'weekend bedtime keeps priority over extra time'
 assert_eq 0 "$(get_bonus children)" 'bedtime discards unused extra time'
 assert_eq 0 "$(get_all_day children)" 'bedtime ends All Day mode'
+checkpoint_state
 restore_state
 assert_eq 0 "$(get_bonus children)" 'discarded bedtime credit cannot return after restart'
 assert_eq 0 "$(get_all_day children)" 'discarded All Day mode cannot return after restart'
 
-export OWRTPC_NOW_HHMM=12:00
-export OWRTPC_DAY_OF_WEEK=1
+export PROFILETIME_NOW_HHMM=12:00
+export PROFILETIME_DAY_OF_WEEK=1
 set_used children 180
 set_bonus children 3600
 assert_eq none "$(profile_reason children)" 'extra time reopens a profile with exhausted base allowance'
@@ -318,12 +319,12 @@ checkpoint_state
 clear_all_day children
 restore_state
 assert_eq 1 "$(get_all_day children)" 'All Day survives a same-day service restart'
-printf '1900-01-01\n' > "$OWRTPC_STATE_DIR/date"
+printf '1900-01-01\n' > "$PROFILETIME_STATE_DIR/date"
 ensure_state
 assert_eq 0 "$(get_bonus children)" 'extra time never carries into the next day'
 assert_eq 0 "$(get_all_day children)" 'All Day never carries into the next day'
 assert_eq 0 "$(get_device_used AA:BB:CC:DD:EE:01)" 'per-device diagnostic usage resets on the next day'
-unset OWRTPC_NOW_HHMM OWRTPC_DAY_OF_WEEK
+unset PROFILETIME_NOW_HHMM PROFILETIME_DAY_OF_WEEK
 set_used children 120
 
 config_get_bool() {
@@ -368,9 +369,9 @@ apply_profile p0
 apply_profile p1
 apply_profile p2
 assert_eq 2 "$(grep -c 'counter comment' "$APPLY_COUNTERS")" 'allowed devices receive per-device counters'
-assert_eq 1 "$(grep -c 'owrtpc-device:AA:BB:CC:DD:EE:01' "$APPLY_COUNTERS")" 'disabled profiles do not reserve devices or create rules'
-assert_eq 1 "$(grep -c 'owrtpc-duplicate:AA:BB:CC:DD:EE:01' "$APPLY_BLOCKS")" 'duplicate assignment fails closed'
-assert_eq 1 "$(grep -c 'owrtpc-block:manual:AA:BB:CC:DD:EE:03' "$APPLY_BLOCKS")" 'manual block produces a WAN drop rule'
+assert_eq 1 "$(grep -c 'profiletime-device:AA:BB:CC:DD:EE:01' "$APPLY_COUNTERS")" 'disabled profiles do not reserve devices or create rules'
+assert_eq 1 "$(grep -c 'profiletime-duplicate:AA:BB:CC:DD:EE:01' "$APPLY_BLOCKS")" 'duplicate assignment fails closed'
+assert_eq 1 "$(grep -c 'profiletime-block:manual:AA:BB:CC:DD:EE:03' "$APPLY_BLOCKS")" 'manual block produces a WAN drop rule'
 wan_rule_count=$(grep -h 'oifname "wan0"' "$APPLY_BLOCKS" "$APPLY_COUNTERS" | wc -l | tr -d ' ')
 assert_eq 4 "$wan_rule_count" 'rules are limited to the monitored Internet device'
 
