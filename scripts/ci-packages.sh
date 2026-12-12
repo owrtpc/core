@@ -41,8 +41,7 @@ docker run --rm --platform linux/amd64 \
 cd "$PROJECT_DIR"
 OWRTPC_OVERLAY=none OWRTPC_IMAGE=owrtpc-openwrt-base:25.12.5 \
 	./docker/build-image.sh "$WORK/$FIRMWARE"
-# The historical signed r20 APK is not in Git. CI verifies clean/headless
-# installs; migration from that actual distributed binary is a local release
-# requirement, not replaced by an invented historical build here.
+# CI covers clean and headless installation. The local release workflow
+# also tests upgrades from the previous signed ProfileTime release.
 OWRTPC_PACKAGE_TEST_MODES='clean headless' sh docker/test-packages.sh
 # No unsigned APK upload/publication from CI, including pull-request runs.

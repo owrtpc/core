@@ -16,8 +16,6 @@ for (const dep of ['rpcd', 'firewall4', 'nftables-json', 'jshn', 'jsonfilter', '
 	assert.ok(core.match(/^  DEPENDS:=(.*)$/m)[1].split(/\s+/).includes('+' + dep), dep);
 assert.doesNotMatch(core.match(/^  DEPENDS:=(.*)$/m)[1], /\+(?:luci-|rpcd-mod-luci)/);
 assert.match(ui, /LUCI_DEPENDS:=\+luci-base \+profiletime/);
-assert.match(core, /EXTRA_DEPENDS:=!owrtpc \(<0\.5\.0\), !luci-app-owrtpc \(<0\.5\.0\)/);
-assert.match(core, /define Package\/profiletime\/preinst/);
 assert.match(core, /\/etc\/config\/owrtpc\n\/etc\/owrtpc\/state\//);
 function files(dir) {
 	return fs.readdirSync(path.join(root, dir), { recursive: true })
@@ -34,8 +32,9 @@ assert.ok(backendFiles.includes('usr/libexec/rpcd/owrtpc'));
 assert.ok(backendFiles.includes('etc/init.d/owrtpc'));
 assert.ok(!backendFiles.some(f => f.includes('luci/') || f.includes('htdocs/')));
 const acl = JSON.parse(read('profiletime/files/usr/share/rpcd/acl.d/owrtpc.json'));
-assert.deepEqual(acl.owrtpc.read, acl['luci-app-owrtpc'].read);
-assert.deepEqual(acl.owrtpc.write, acl['luci-app-owrtpc'].write);
+assert.deepEqual(Object.keys(acl), ['owrtpc']);
+const menu = JSON.parse(read('luci-app-profiletime/root/usr/share/luci/menu.d/luci-app-owrtpc.json'));
+assert.deepEqual(menu['admin/services/owrtpc'].depends.acl, ['owrtpc']);
 assert.deepEqual(acl.owrtpc.write.uci, ['owrtpc']);
 assert.deepEqual(acl.owrtpc.read.ubus.uci, ['get']);
 assert.deepEqual(acl.owrtpc.read.uci, ['firewall', 'owrtpc']);

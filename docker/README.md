@@ -63,21 +63,20 @@ sh docker/test-packages.sh
 
 The suite creates disposable containers without published ports. It checks
 clean install, headless operation after removal of `luci-base`, API discovery,
-restricted ACLs, and migration from `dist/luci-app-owrtpc-0.1.0_alpha1-r20.apk`.
-It also upgrades the signed split r22 pair and exercises full reset, including
-confirmation/permission failures, pending UCI edits and same-day restart.
+restricted ACLs and full reset, including confirmation, permissions, pending
+UCI edits and same-day restart.
 It verifies that removing the UI leaves the backend PID unchanged and exercises
 the same nftables policy checks as the UI smoke test. Normal APK dependency and
 file ownership checks remain enabled; only temporary unsigned test APKs use
-`--allow-untrusted`. The historical APK signature is verified with the stable
-public key. After release signing, pass the absolute `dist/` path as the first
-argument to test the release payloads too.
+`--allow-untrusted`. After release signing, pass the absolute `dist/` path as
+the first argument to test the release payloads too.
 
-CI runs clean/headless tests; the actual historical binary is available only
-locally. `OWRTPC_LEGACY_DIR` selects its directory. Kernel cgroup warnings from
-procd are expected in Docker; API, process and nftables assertions still fail
-the test if functionality breaks. No hardware forwarding, Wi-Fi or physical
-router behavior is claimed by these tests.
+CI runs the clean and headless tests. Local release tests also exercise
+upgrades from the previous signed ProfileTime release with the service enabled
+and disabled. Set `OWRTPC_PREVIOUS_DIR` to the directory containing the previous
+APK pair and `OWRTPC_PREVIOUS_VERSION` to its package version, then select
+`OWRTPC_PACKAGE_TEST_MODES='upgrade disabled-upgrade'`. Kernel cgroup warnings
+from procd are expected in Docker. The API, process and nftables checks still run.
 
 The development UI port is bound to `127.0.0.1`, since its test password is public.
 The overlay uses procd to manage ProfileTime, including reset stop/start. A full reset

@@ -3,7 +3,7 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=profiletime
-PKG_VERSION:=0.5.3
+PKG_VERSION:=0.5.4
 PKG_RELEASE:=
 PKG_LICENSE:=GPL-3.0-or-later
 PKG_LICENSE_FILES:=LICENSE
@@ -18,8 +18,6 @@ define Package/profiletime
   URL:=https://github.com/owrtpc/core
   PKGARCH:=all
   DEPENDS:=+rpcd +firewall4 +nftables-json +jshn +jsonfilter +uci +ubus +ucode +ucode-mod-fs +ucode-mod-uci
-  # Old packages own the same files and must be replaced as a pair.
-  EXTRA_DEPENDS:=!owrtpc (<0.5.0), !luci-app-owrtpc (<0.5.0)
 endef
 
 define Package/profiletime/description
@@ -33,17 +31,6 @@ define Package/profiletime/conffiles
 endef
 
 define Build/Compile
-endef
-
-define Package/profiletime/preinst
-#!/bin/sh
-# Also reject a single transaction containing both new APKs while the old
-# monolith still owns backend files. Do not rely on APK's installation order.
-if grep -qx '/usr/sbin/owrtpcctl' "$${IPKG_INSTROOT}/lib/apk/packages/luci-app-owrtpc.list" 2>/dev/null; then
-	echo 'Migrate the monolith first: see owrtpc/core docs/INSTALL.md' >&2
-	exit 1
-fi
-exit 0
 endef
 
 define Package/profiletime/install

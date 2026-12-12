@@ -20,7 +20,7 @@ ProfileTime deliberately owns a separate nftables table. It does not edit genera
 firewall4 chains and therefore does not depend on their internal names.
 
 See [API.md](API.md) for shared APIs and ACL ownership, and
-[INSTALL.md](INSTALL.md) for the monolith-to-two-packages migration. The policy
+[INSTALL.md](INSTALL.md) for installation and updates. The policy
 engine, UCI schema and runtime/state paths are unchanged by the split.
 
 ## Data model

@@ -8,7 +8,14 @@ release=$(sed -n 's/^PKG_RELEASE:=//p' /project/profiletime/Makefile)
 package_version=$version${release:+-r$release}
 backend=/packages/profiletime-$package_version.apk
 frontend=/packages/luci-app-profiletime-$package_version.apk
-legacy=/legacy/luci-app-owrtpc-0.1.0_alpha1-r20.apk
+case "$mode" in
+	clean|headless) upgrade=0 ;;
+	upgrade|disabled-upgrade)
+		upgrade=1
+		previous_version=${2:?Set OWRTPC_PREVIOUS_VERSION to the previous signed release}
+		;;
+	*) echo "Unsupported lifecycle test: $mode" >&2; exit 2 ;;
+esac
 [ -f /.dockerenv ] || { echo 'Docker only' >&2; exit 1; }
 if [ "$mode" = clean ]; then
 	# Exercise session accounting and interrupted CLI output in BusyBox ash,
@@ -41,36 +48,20 @@ if [ "$mode" = headless ]; then
 	fi
 	[ ! -e /www/luci-static/resources/luci.js ]
 fi
-if [ "$mode" = upgrade ] || [ "$mode" = split-upgrade ] || [ "$mode" = rename-upgrade ]; then
-	if [ "$mode" = upgrade ]; then
-		apk --keys-dir /project/keys verify "$legacy"
-		apk --allow-untrusted add "$legacy"
-	else
-		case "$mode" in
-			split-upgrade) old_version=0.1.0_alpha1-r22 ;;
-			rename-upgrade) old_version=0.4.0-r9 ;;
-		esac
-		for name in owrtpc luci-app-owrtpc; do
-			apk --keys-dir /project/keys verify "/legacy/$name-$old_version.apk"
-			apk --allow-untrusted add "/legacy/$name-$old_version.apk"
-		done
-		# An individual upload must not allow the old and new packages to overlap.
-		if apk --allow-untrusted add "$frontend"; then
-			echo 'FAIL: ProfileTime UI installed without the ProfileTime backend' >&2; exit 1
-		fi
-	fi
+if [ "$upgrade" -eq 1 ]; then
+	previous_backend=/previous/profiletime-$previous_version.apk
+	previous_frontend=/previous/luci-app-profiletime-$previous_version.apk
+	apk --keys-dir /project/keys verify "$previous_backend" "$previous_frontend"
+	apk --allow-untrusted add "$previous_backend" "$previous_frontend"
+	/etc/init.d/owrtpc enabled
+	/etc/init.d/owrtpc running
+
 	uci set owrtpc.main.sample_interval=3600
 	uci set owrtpc.main.activity_threshold_bytes=262144
 	uci set owrtpc.preserved=profile
 	uci set owrtpc.preserved.name='Preserved profile'
-	if [ "$mode" = rename-upgrade ]; then
-		uci set owrtpc.preserved.mon_thu_daily_minutes=60
-		uci set owrtpc.preserved.fri_sun_daily_minutes=120
-	else
-		uci set owrtpc.preserved.daily_minutes=90
-		uci set owrtpc.preserved.weekday_daily_minutes=60
-		uci set owrtpc.preserved.weekend_daily_minutes=120
-	fi
+	uci set owrtpc.preserved.mon_thu_daily_minutes=60
+	uci set owrtpc.preserved.fri_sun_daily_minutes=120
 	uci add_list owrtpc.preserved.device=02:11:22:33:44:55
 	uci commit owrtpc
 	/etc/init.d/owrtpc restart
@@ -82,15 +73,19 @@ if [ "$mode" = upgrade ] || [ "$mode" = split-upgrade ] || [ "$mode" = rename-up
 	printf '123\n' > /tmp/owrtpc/device-02_11_22_33_44_55.used
 	owrtpcctl checkpoint
 	cp /etc/config/owrtpc /tmp/expected-config
-	if [ "$mode" = upgrade ]; then
-		# Unsafe direct installation must be rejected before changing files.
-		if apk --allow-untrusted add "$backend"; then
-			echo 'FAIL: backend accepted the legacy file owner' >&2; exit 1
+
+	if [ "$mode" = disabled-upgrade ]; then
+		/etc/init.d/owrtpc disable
+		/etc/init.d/owrtpc stop
+		for attempt in 1 2 3 4 5; do
+			/etc/init.d/owrtpc running || break
+			sleep 1
+		done
+		if /etc/init.d/owrtpc enabled || /etc/init.d/owrtpc running; then
+			echo 'FAIL: could not disable and stop the test service' >&2
+			exit 1
 		fi
-		cmp /etc/config/owrtpc /tmp/expected-config
-		sh /project/scripts/migrate-monolith.sh prepare
 	fi
-	cmp /etc/config/owrtpc /tmp/expected-config
 else
 	if apk --allow-untrusted add "$frontend"; then
 		echo 'FAIL: frontend installed without backend' >&2; exit 1
@@ -111,58 +106,46 @@ snapshot_exposure() {
 if [ "$mode" = clean ] || [ "$mode" = headless ]; then
 	snapshot_exposure /tmp/owrtpc-exposure-before
 fi
-if [ "$mode" = split-upgrade ] || [ "$mode" = rename-upgrade ]; then
-	apk --allow-untrusted --simulate add '!owrtpc' '!luci-app-owrtpc' "$backend" "$frontend"
-	apk --allow-untrusted add '!owrtpc' '!luci-app-owrtpc' "$backend" "$frontend"
-	! apk info -e owrtpc
-	! apk info -e luci-app-owrtpc
-	apk info -e profiletime
-	apk info -e luci-app-profiletime
+if [ "$upgrade" -eq 1 ]; then
+	apk --allow-untrusted --simulate add "$backend" "$frontend"
+	apk --allow-untrusted add "$backend" "$frontend"
+	apk info -e "luci-app-profiletime=$package_version"
 else
 	apk --allow-untrusted add "$backend"
 fi
+apk info -e "profiletime=$package_version"
 if [ "$mode" = clean ]; then
 	OWRTPC_TEST_CTL_SOURCE=/usr/sbin/owrtpcctl sh /project/tests/pipe-lock.sh
 fi
-[ ! -x /etc/uci-defaults/90-owrtpc ] || /etc/uci-defaults/90-owrtpc
 apk info --who-owns /usr/sbin/owrtpcctl | grep -q 'profiletime-'
 apk info --who-owns /usr/libexec/rpcd/owrtpc | grep -q 'profiletime-'
 apk info --who-owns /usr/share/rpcd/acl.d/owrtpc.json | grep -q 'profiletime-'
 cmp /usr/share/licenses/profiletime/LICENSE /project/LICENSE
 grep -qx '/etc/config/owrtpc' /lib/apk/packages/profiletime.conffiles
 grep -qx '/etc/owrtpc/state/' /lib/upgrade/keep.d/profiletime
-if [ "$mode" = rename-upgrade ]; then
+if [ "$upgrade" -eq 1 ]; then
 	cmp /etc/config/owrtpc /tmp/expected-config
-fi
-if [ "$mode" = upgrade ] || [ "$mode" = split-upgrade ]; then
-	# Exercise bedtime migration after upgrade without making package restart
-	# behavior depend on the container's wall clock.
-	uci set owrtpc.preserved.weekday_bedtime_start=21:30
-	uci set owrtpc.preserved.weekday_bedtime_end=07:00
-	uci set owrtpc.preserved.weekend_bedtime_start=23:00
-	uci set owrtpc.preserved.weekend_bedtime_end=09:00
-	uci commit owrtpc
-	/project/profiletime/files/etc/uci-defaults/90-owrtpc
-	[ "$(uci -q get owrtpc.main.sample_interval)" = 3600 ]
-	[ "$(uci -q get owrtpc.main.activity_threshold_bytes)" = 262144 ]
-	[ "$(uci -q get owrtpc.preserved.mon_thu_daily_minutes)" = 60 ]
-	[ "$(uci -q get owrtpc.preserved.fri_sun_daily_minutes)" = 120 ]
-	[ "$(uci -q get owrtpc.preserved.sun_thu_bedtime_start)" = 21:30 ]
-	[ "$(uci -q get owrtpc.preserved.sun_thu_bedtime_end)" = 07:00 ]
-	[ "$(uci -q get owrtpc.preserved.fri_sat_bedtime_start)" = 23:00 ]
-	[ "$(uci -q get owrtpc.preserved.fri_sat_bedtime_end)" = 09:00 ]
-	! uci -q get owrtpc.preserved.daily_minutes >/dev/null
-	! uci -q get owrtpc.preserved.weekday_daily_minutes >/dev/null
-	! uci -q get owrtpc.preserved.weekend_daily_minutes >/dev/null
-fi
-if [ "$mode" = upgrade ] || [ "$mode" = split-upgrade ] || [ "$mode" = rename-upgrade ]; then
-	[ "$(uci -q get owrtpc.preserved.name)" = 'Preserved profile' ]
-	[ "$(uci -q get owrtpc.preserved.device)" = '02:11:22:33:44:55' ]
 	[ "$(cat /tmp/owrtpc/profile-preserved.used)" = 321 ]
 	[ "$(cat /etc/owrtpc/state/profile-preserved.used)" = 321 ]
 	[ "$(cat /tmp/owrtpc/profile-preserved.bonus)" = 3600 ]
 	[ "$(cat /tmp/owrtpc/device-02_11_22_33_44_55.used)" = 123 ]
 fi
+if [ "$mode" = disabled-upgrade ]; then
+	if /etc/init.d/owrtpc enabled || /etc/init.d/owrtpc running; then
+		echo 'FAIL: package upgrade reactivated a disabled service' >&2
+		exit 1
+	fi
+	/etc/init.d/owrtpc start
+	/etc/init.d/owrtpc running
+	if /etc/init.d/owrtpc enabled; then
+		echo 'FAIL: manual start changed the service startup setting' >&2
+		exit 1
+	fi
+	echo 'PASS: package lifecycle disabled-upgrade'
+	exit 0
+fi
+/etc/init.d/owrtpc enabled
+/etc/init.d/owrtpc running
 uci -q delete owrtpc.main.monitored_network || true
 uci add_list owrtpc.main.monitored_device=eth0
 uci set owrtpc.main.sample_interval=3600

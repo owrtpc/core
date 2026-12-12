@@ -6,6 +6,18 @@ project intends to follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.5.4] - 2026-12-12
+
+### Fixed
+
+- Preserve the administrator's choice to keep the service disabled during
+  package upgrades while allowing an explicit manual start.
+
+### Changed
+
+- Remove historical package conflicts, install-time config migrations, and the
+  legacy RPC permission alias. LuCI uses the canonical core permission.
+
 ## [0.5.3] - 2026-12-11
 
 ### Changed

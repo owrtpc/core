@@ -69,9 +69,15 @@ Development APKs go only to ignored `tmp/test-apks/`, are not signed with the
 release key, and must not be distributed. The lifecycle suite uses real APK
 installation and scripts: clean backend/UI install, removal of the UI without
 restarting the backend, a system with all of LuCI removed, restricted rpcd
-login/ACL checks, actual host hints, policy tests and migration from the real
-signed r20 APK in `dist/`, plus upgrades from the signed split r22 and r9 pairs. Preserve
-these historical artifacts. CI runs clean/headless cases without those binaries.
+login/ACL checks, device discovery and policy tests. CI runs the clean and
+headless cases. For a local release, also test upgrades from the preceding
+signed ProfileTime release with the service enabled and disabled:
+
+```sh
+OWRTPC_PREVIOUS_DIR=/path/to/previous/apks \
+OWRTPC_PREVIOUS_VERSION=0.5.3 \
+OWRTPC_PACKAGE_TEST_MODES='upgrade disabled-upgrade' sh docker/test-packages.sh
+```
 
 The lifecycle suite also tests full reset with and without LuCI: explicit
 confirmation, write ACLs, pending changes/snapshots, busy locks, missing defaults,
@@ -90,10 +96,8 @@ nftables tests run on native ARM64. QEMU user mode does not support
 verify the firewall. Only the official x86_64 SDK tools run under emulation,
 inside `docker/sdk.Dockerfile`; no firewall assertions are skipped.
 `sh scripts/ci-packages.sh` reproduces that job on a native ARM64 Docker host.
-SDK/firmware downloads use pinned SHA-256 values. It does
-not publish unsigned APKs. The historical r20 binary is deliberately not
-reconstructed or committed as a fixture: migration against that actual binary
-is a local release verification requirement.
+SDK and firmware downloads use pinned SHA-256 values. CI keeps its unsigned
+APKs as local test artifacts.
 
 ## Signed release APKs
 
@@ -106,9 +110,9 @@ Required order:
 1. For a new `PKG_VERSION`, leave `PKG_RELEASE` empty in both Makefiles to
    publish without a suffix. For a change to the packaging alone, set
    `PKG_RELEASE` to 1 or increment it if set. Update `CHANGELOG.md`. Never reuse
-   an already distributed version. r22 is the first split release.
+   an already distributed version.
 2. Run source tests, build ephemeral test APKs and pass the Docker lifecycle
-   suite including migration from the historical package.
+   suite, including upgrades from the previous signed ProfileTime release.
 3. Commit with a matching real-name author and `git commit --signoff`, push
    `main` and wait for **all CI jobs**
    on that exact commit to succeed.
@@ -136,10 +140,8 @@ final source was recovered, but those individual builds are not reconstructed,
 retagged or overwritten. r21 was reserved by the previous source change; this
 reorganization advances both packages to r22.
 
-After signing, run the lifecycle suite against `dist/` as well. Installation,
-manual LuCI upload order, migration and recovery are documented in
-[INSTALL.md](INSTALL.md). Do not install these packages on the Flint2 as part
-of this work.
+After signing, run the lifecycle suite against `dist/` as well. Follow the
+[installation guide](INSTALL.md) for router deployments and recovery.
 
 ## Official references reviewed
 

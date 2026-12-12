@@ -50,10 +50,7 @@ firewall or vendor configuration writes.
 From r23 the write grant also permits the destructive `reset` method. Read-only
 accounts cannot reset. This shared permission remains installed without LuCI.
 
-The historical `luci-app-owrtpc` grant is an equivalent compatibility alias in
-that same backend file. Existing restricted clients keep their permissions
-after UI removal. The LuCI menu retains that historical grant, so a restricted
-LuCI account should continue to receive it. New non-UI clients use `owrtpc`.
+LuCI and restricted clients use the same `owrtpc` grant from the core package.
 No account or broader permission is automatically provisioned.
 
 ## Mobile compatibility handshake
