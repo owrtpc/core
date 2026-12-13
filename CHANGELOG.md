@@ -6,6 +6,15 @@ project intends to follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.5.6] - 2026-12-13
+
+### Fixed
+
+- Stop enforcing policies immediately when the service stops or the core is
+  removed. Firewall reloads cannot restore the policy of a stopped service.
+- Remove the ProfileTime firewall include on uninstall and retain it across
+  upgrades.
+
 ## [0.5.5] - 2026-12-12
 
 ### Changed

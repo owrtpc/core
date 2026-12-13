@@ -73,6 +73,7 @@ if [ "$upgrade" -eq 1 ]; then
 	printf '123\n' > /tmp/profiletime/device-02_11_22_33_44_55.used
 	profiletimectl checkpoint
 	cp /etc/config/profiletime /tmp/expected-config
+	uci -X show firewall | grep -F "path='/usr/share/profiletime/firewall.include'" > /tmp/expected-profiletime-include
 
 	if [ "$mode" = disabled-upgrade ]; then
 		/etc/init.d/profiletime disable
@@ -127,6 +128,8 @@ if [ -f /lib/upgrade/keep.d/profiletime ]; then
 fi
 if [ "$upgrade" -eq 1 ]; then
 	cmp /etc/config/profiletime /tmp/expected-config
+	uci -X show firewall | grep -F "path='/usr/share/profiletime/firewall.include'" > /tmp/actual-profiletime-include
+	cmp /tmp/expected-profiletime-include /tmp/actual-profiletime-include
 	[ "$(cat /tmp/profiletime/profile-preserved.used)" = 321 ]
 	[ "$(cat /etc/profiletime/state/profile-preserved.used)" = 321 ]
 	[ "$(cat /tmp/profiletime/profile-preserved.bonus)" = 3600 ]
@@ -135,6 +138,10 @@ fi
 if [ "$mode" = disabled-upgrade ]; then
 	if /etc/init.d/profiletime enabled || /etc/init.d/profiletime running; then
 		echo 'FAIL: package upgrade reactivated a disabled service' >&2
+		exit 1
+	fi
+	if nft list table inet profiletime >/dev/null 2>&1; then
+		echo 'FAIL: package upgrade left a stopped service enforcing policy' >&2
 		exit 1
 	fi
 	/etc/init.d/profiletime start
@@ -465,7 +472,7 @@ if [ "$mode" = clean ]; then
 	if PATH="/tmp/reset-failbin:$PATH" profiletimectl reset --confirm > /tmp/reset-failure 2>&1; then
 		echo 'FAIL: reset succeeded despite failed firewall initialization' >&2; exit 1
 	fi
-	grep -q 'Data was reset, but ProfileTime policy initialization failed' /tmp/reset-failure
+	grep -q 'Data was reset, but ProfileTime firewall cleanup failed' /tmp/reset-failure
 	! /etc/init.d/profiletime running
 	cmp /etc/config/profiletime /usr/share/profiletime/defaults/profiletime
 fi
@@ -475,4 +482,5 @@ profiletimectl reset --confirm
 cmp /etc/config/profiletime /usr/share/profiletime/defaults/profiletime
 /etc/init.d/profiletime running
 echo 'PASS: full reset, confirmation, ACLs, staged changes, preserved router data and restart'
+sh /project/docker/firewall-lifecycle-test.sh
 echo "PASS: package lifecycle $mode"

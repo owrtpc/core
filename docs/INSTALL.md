@@ -33,9 +33,9 @@ then run the commands below with your release filenames:
 cp /tmp/owrtpc-release.pem /etc/apk/keys/owrtpc-release.pem
 chmod 0644 /etc/apk/keys/owrtpc-release.pem
 apk update
-apk verify /tmp/profiletime-0.5.5.apk
+apk verify /tmp/profiletime-0.5.6.apk
 # If you downloaded the LuCI package:
-apk verify /tmp/luci-app-profiletime-0.5.5.apk
+apk verify /tmp/luci-app-profiletime-0.5.6.apk
 ```
 
 Use the [release public key](../keys/owrtpc-release.pem). Keep signature verification enabled.
@@ -43,9 +43,9 @@ Use the [release public key](../keys/owrtpc-release.pem). Keep signature verific
 ### Install over SSH
 
 ```sh
-apk add /tmp/profiletime-0.5.5.apk
+apk add /tmp/profiletime-0.5.6.apk
 # Optional:
-apk add /tmp/luci-app-profiletime-0.5.5.apk
+apk add /tmp/luci-app-profiletime-0.5.6.apk
 ```
 
 For a backend-only installation, stop after the first command. Local CLI and
@@ -58,9 +58,9 @@ including flow-offloading requirements and the core/mobile compatibility table.
 
 After trusting the release public key, open **System > Software** (called
 **Package Manager** on some LuCI versions), select **Upload Package**, and
-upload `profiletime-0.5.5.apk`. Wait for successful installation and
+upload `profiletime-0.5.6.apk`. Wait for successful installation and
 resolution of its dependencies. Then upload
-`luci-app-profiletime-0.5.5.apk` in a second operation. Refresh LuCI and
+`luci-app-profiletime-0.5.6.apk` in a second operation. Refresh LuCI and
 open **Services > ProfileTime**.
 
 Install the core first. On an offline router, collect any missing OpenWrt
@@ -125,5 +125,8 @@ apk del luci-app-profiletime
 
 Do not request recursive removal of the backend. Service, config, counters,
 firewall include, RPC plugin, discovery dependencies and shared ACLs belong to
-`profiletime` and remain installed. Removing `profiletime` itself stops its service and
-is not the same operation.
+`profiletime` and remain installed.
+
+When you remove `profiletime`, OpenWrt stops the service and removes the ProfileTime
+firewall rules and its firewall include. Stopping the service also removes its
+rules. Start the service again to enforce the configured policy.

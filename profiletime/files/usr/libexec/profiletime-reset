@@ -73,9 +73,8 @@ rm -f /etc/config/profiletime.apk-new /etc/config/profiletime.apk-old
 rmdir "$PROFILETIME_ENGINE_LOCK"
 engine_locked=0
 
-# init replaces only table inet profiletime, so stale blocking rules disappear
-# without restarting the router firewall or interrupting other services.
-/usr/sbin/profiletimectl init || die 'Data was reset, but ProfileTime policy initialization failed; service remains stopped.'
+# Retry the dedicated table cleanup before reactivating the service.
+/usr/sbin/profiletimectl deactivate || die 'Data was reset, but ProfileTime firewall cleanup failed; service remains stopped.'
 /etc/init.d/profiletime enable
 /etc/init.d/profiletime start || die 'Data was reset, but the ProfileTime service could not start.'
 for attempt in 1 2 3 4 5; do

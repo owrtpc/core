@@ -7,6 +7,7 @@ UBUS_BIN="${PROFILETIME_UBUS_BIN:-ubus}"
 JSONFILTER_BIN="${PROFILETIME_JSONFILTER_BIN:-jsonfilter}"
 STATE_DIR="${PROFILETIME_STATE_DIR:-/tmp/profiletime}"
 PERSIST_DIR="${PROFILETIME_PERSIST_DIR:-/etc/profiletime/state}"
+ACTIVE_FILE="${PROFILETIME_LOCK_DIR:-/var/lock}/profiletime.active"
 FUNCTIONS_LIB="${PROFILETIME_FUNCTIONS_LIB:-/lib/functions.sh}"
 
 if [ ! -r "$FUNCTIONS_LIB" ]; then
@@ -579,6 +580,7 @@ resolve_output_device() {
 }
 
 apply_policy() {
+	[ -f "$ACTIVE_FILE" ] || return 0
 	ensure_state || return 1
 	config_load profiletime
 	config_get_bool engine_enabled main enabled 1
@@ -616,6 +618,18 @@ apply_policy() {
 		return 1
 	fi
 	rm -rf "$work_dir"
+}
+
+deactivate_policy() {
+	local was_active=0 result=0
+	[ ! -f "$ACTIVE_FILE" ] || was_active=1
+	rm -f "$ACTIVE_FILE" || return 1
+
+	"$NFT_BIN" destroy table inet profiletime || result=1
+	if [ "$was_active" -eq 1 ]; then
+		checkpoint_state || result=1
+	fi
+	return "$result"
 }
 
 COUNTERS_FILE=''
@@ -972,6 +986,15 @@ initialize() {
 	apply_policy
 }
 
+activate_policy() {
+	[ ! -f "$ACTIVE_FILE" ] || return 0
+	: > "$ACTIVE_FILE" || return 1
+	if ! initialize; then
+		rm -f "$ACTIVE_FILE"
+		return 1
+	fi
+}
+
 if [ "${PROFILETIME_TEST_MODE:-0}" = '1' ]; then
 	return 0 2>/dev/null || exit 0
 fi
@@ -991,20 +1014,28 @@ trap 'rmdir "$PROFILETIME_ENGINE_LOCK"' EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 trap 'exit 141' PIPE
+
+# A broken runtime directory must not prevent removal of the firewall table.
+if [ "${1:-}" = deactivate ]; then
+	deactivate_policy
+	exit "$?"
+fi
+
 ensure_state || exit 1
 
 case "${1:-}" in
+	activate) activate_policy ;;
 	apply) apply_policy ;;
 	checkpoint) checkpoint_state ;;
 	init) initialize ;;
-	sample) sample_usage ;;
+	sample) [ ! -f "$ACTIVE_FILE" ] || sample_usage ;;
 	status) status_all ;;
 	diagnostics) diagnostics_all ;;
 	add-time) add_time "${2:-}" "${3:-}" ;;
 	forget-profile) forget_profile "${2:-}" ;;
 	validate) ensure_state; validate_config ;;
 	*)
-		echo "Usage: profiletimectl {init|sample|apply|status|diagnostics|devices|validate|checkpoint|add-time PROFILE SECONDS|forget-profile SECTION|reset --confirm}" >&2
+		echo "Usage: profiletimectl {init|activate|deactivate|sample|apply|status|diagnostics|devices|validate|checkpoint|add-time PROFILE SECONDS|forget-profile SECTION|reset --confirm}" >&2
 		exit 2
 		;;
 esac
