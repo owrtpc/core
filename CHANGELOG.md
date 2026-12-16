@@ -6,6 +6,11 @@ project intends to follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- Explain device identity limits and safe setup before applying rules in LuCI.
+  Document recovery, supported iOS access and urgent security reporting.
+
 ## [0.5.6] - 2026-12-13
 
 ### Fixed

@@ -1,10 +1,10 @@
 # Connect the mobile app securely
 
-The current mobile source supports API major 1. Full profile management in
-mobile 0.4.x requires the capabilities provided by backend 0.4.0-r3 (API 1.6).
-That backend release is currently a draft, and mobile store/device acceptance
-is still open. Use [the release roadmap](ROADMAP.md) for publication status;
-source compatibility does not mean an app binary is publicly available.
+For Core 0.5.6, install [ProfileTime for iOS](https://apps.apple.com/app/id6845451185)
+0.6.6 or later. Version 0.6.1 cannot connect to this Core release. Use the
+matching LuCI package if you need to manage profiles before updating the app.
+Check the [usage limits and recovery instructions](INSTALL.md#safe-setup-and-recovery)
+before applying any restrictions.
 
 ## Prepare the router
 

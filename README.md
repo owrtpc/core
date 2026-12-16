@@ -14,6 +14,19 @@ The project is maintained under the [owrtpc GitHub organization](https://github.
 The canonical repository is
 [owrtpc/core](https://github.com/owrtpc/core).
 
+## Before enabling limits
+
+ProfileTime helps adults supervise internet access. It cannot guarantee that a
+device stays blocked. Mobile data, other networks and a changed MAC address
+can bypass the rules. Traffic estimates can be inaccurate and a power cut can
+lose recent counts. A configuration error or fault can also interrupt access.
+
+Manage only networks and devices you are authorized to control. Keep essential
+devices outside restricted profiles, test one device first and retain an
+independent way to administer the router. See the [recovery steps](docs/INSTALL.md#safe-setup-and-recovery)
+and [licence sections 15–17](LICENSE#L589-L620) on warranty and liability.
+Mandatory rights under applicable law remain unaffected.
+
 ## Features
 
 ProfileTime is compatible with Adblock for OpenWrt and AdGuard Home. DNS filters
@@ -198,7 +211,10 @@ implemented M3 functionality, including HTTPS certificate pairing, remembered
 credentials, live profiles, quick actions and transactional profile creation,
 editing, deletion and ordering.
 
-**Languages in the iOS app (0.6.1)**
+For Core 0.5.6, update the iOS app to 0.6.6 or later. If an older app cannot
+connect, use the matching LuCI package to manage the router.
+
+**Languages in the iOS app**
 
 - English
 - Italian (Italiano)

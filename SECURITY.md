@@ -6,9 +6,9 @@ ProfileTime is early-stage software; check the current core release below. Secur
 are developed on `main` and distributed in subsequent releases; there is no
 long-term support or backport commitment for older releases. Check the
 [release notes](https://github.com/owrtpc/core/releases) for available fixes.
-The mobile app source repository is private. Public app launch is pending;
-see [mobile support](https://github.com/owrtpc/mobile-support) and
-[the release roadmap](docs/ROADMAP.md).
+Use [mobile support](https://github.com/owrtpc/mobile-support/security/policy)
+for issues affecting the companion app. The iOS app is available on the
+[App Store](https://apps.apple.com/app/id6845451185).
 
 The [release security and OpenWrt review](docs/RELEASE_REVIEW.md) records the
 current audit scope, automated checks and remaining physical acceptance gates.
@@ -28,3 +28,8 @@ possible.
 You should receive an acknowledgement within seven days. A remediation and
 disclosure timeline will be agreed after the report has been reproduced and
 assessed.
+
+If you suspect active exploitation or a serious incident, flag it immediately
+in the private report and include when you first observed it. The seven-day
+acknowledgement target is separate from urgent triage and any legal reporting
+deadlines. Do not wait for acknowledgement to protect affected systems.

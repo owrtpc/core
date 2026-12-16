@@ -7,6 +7,23 @@ ProfileTime is distributed in two packages:
 | `profiletime` | Service, policy engine, CLI, UCI, firewall integration, RPC APIs and shared ACLs | All installations |
 | `luci-app-profiletime` | LuCI JavaScript, menu, permissions and translation sources | Optional web interface |
 
+## Safe setup and recovery
+
+Keep a trusted, unrestricted device available for router administration. Back
+up your router configuration before changing firewall settings. Verify the
+MAC address on your own network. Test both a pause and its removal on one
+nonessential device. Check again after firmware or network changes. Other
+networks and rotating addresses can bypass the policy.
+
+If a rule blocks legitimate access, use the unrestricted device to disable the
+affected profile in LuCI. Check connectivity again. On Core 0.5.6, if all
+ProfileTime rules need to be lifted temporarily, an administrator with local
+SSH access can run `/etc/init.d/profiletime stop`. This suspends **all**
+ProfileTime restrictions. Correct the configuration before running
+`/etc/init.d/profiletime start` and verify the result. Stopping the service
+does not disable boot startup. Avoid a full reset, which erases profiles.
+If the router itself is unreachable, use its documented recovery procedure.
+
 ## Install from the package list
 
 In LuCI, open **System > Software**, update the package list and search for

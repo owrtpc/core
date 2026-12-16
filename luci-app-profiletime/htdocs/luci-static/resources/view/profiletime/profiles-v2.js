@@ -260,7 +260,8 @@ return view.extend({
 		var firewallDefaults = uci.sections('firewall', 'defaults')[0] || {};
 		var flowOffloading = firewallDefaults.flow_offloading === '1' || firewallDefaults.flow_offloading_hw === '1';
 		var m = new form.Map('profiletime', _('ProfileTime'),
-			_('Daily time belongs to a profile and is cumulative across all of its devices. Two active devices consume twice as fast.'));
+			_('Daily time belongs to a profile and is cumulative across all of its devices. Two active devices consume twice as fast.') + ' ' +
+			_('Other networks or a changed MAC address can bypass limits. Test one device first and keep a separate way to administer the router.'));
 		var g = m.section(form.NamedSection, 'main', 'globals', _('Engine settings'));
 		g.addremove = false;
 		var o = g.option(form.Flag, 'enabled', _('Enable ProfileTime'));
