@@ -6,6 +6,13 @@ project intends to follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.5.7] - 2026-12-17
+
+### Fixed
+
+- Let OpenWrt stop ProfileTime once during package removal. A redundant
+  deactivation could interrupt removal of the ProfileTime firewall include.
+
 ### Changed
 
 - Explain device identity limits and safe setup before applying rules in LuCI.

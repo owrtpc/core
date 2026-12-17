@@ -16,7 +16,7 @@ nonessential device. Check again after firmware or network changes. Other
 networks and rotating addresses can bypass the policy.
 
 If a rule blocks legitimate access, use the unrestricted device to disable the
-affected profile in LuCI. Check connectivity again. On Core 0.5.6, if all
+affected profile in LuCI. Check connectivity again. On Core 0.5.6 and 0.5.7, if all
 ProfileTime rules need to be lifted temporarily, an administrator with local
 SSH access can run `/etc/init.d/profiletime stop`. This suspends **all**
 ProfileTime restrictions. Correct the configuration before running
@@ -50,9 +50,9 @@ then run the commands below with your release filenames:
 cp /tmp/owrtpc-release.pem /etc/apk/keys/owrtpc-release.pem
 chmod 0644 /etc/apk/keys/owrtpc-release.pem
 apk update
-apk verify /tmp/profiletime-0.5.6.apk
+apk verify /tmp/profiletime-0.5.7.apk
 # If you downloaded the LuCI package:
-apk verify /tmp/luci-app-profiletime-0.5.6.apk
+apk verify /tmp/luci-app-profiletime-0.5.7.apk
 ```
 
 Use the [release public key](../keys/owrtpc-release.pem). Keep signature verification enabled.
@@ -60,9 +60,9 @@ Use the [release public key](../keys/owrtpc-release.pem). Keep signature verific
 ### Install over SSH
 
 ```sh
-apk add /tmp/profiletime-0.5.6.apk
+apk add /tmp/profiletime-0.5.7.apk
 # Optional:
-apk add /tmp/luci-app-profiletime-0.5.6.apk
+apk add /tmp/luci-app-profiletime-0.5.7.apk
 ```
 
 For a backend-only installation, stop after the first command. Local CLI and
@@ -75,9 +75,9 @@ including flow-offloading requirements and the core/mobile compatibility table.
 
 After trusting the release public key, open **System > Software** (called
 **Package Manager** on some LuCI versions), select **Upload Package**, and
-upload `profiletime-0.5.6.apk`. Wait for successful installation and
+upload `profiletime-0.5.7.apk`. Wait for successful installation and
 resolution of its dependencies. Then upload
-`luci-app-profiletime-0.5.6.apk` in a second operation. Refresh LuCI and
+`luci-app-profiletime-0.5.7.apk` in a second operation. Refresh LuCI and
 open **Services > ProfileTime**.
 
 Install the core first. On an offline router, collect any missing OpenWrt

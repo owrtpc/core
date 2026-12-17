@@ -1,6 +1,6 @@
 # Connect the mobile app securely
 
-For Core 0.5.6, install [ProfileTime for iOS](https://apps.apple.com/app/id6845451185)
+For Core 0.5.6 and 0.5.7, install [ProfileTime for iOS](https://apps.apple.com/app/id6845451185)
 0.6.6 or later. Version 0.6.1 cannot connect to this Core release. Use the
 matching LuCI package if you need to manage profiles before updating the app.
 Check the [usage limits and recovery instructions](INSTALL.md#safe-setup-and-recovery)

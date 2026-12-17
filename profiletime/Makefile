@@ -3,7 +3,7 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=profiletime
-PKG_VERSION:=0.5.6
+PKG_VERSION:=0.5.7
 PKG_RELEASE:=
 PKG_LICENSE:=GPL-3.0-or-later
 PKG_LICENSE_FILES:=LICENSE
@@ -60,7 +60,6 @@ endef
 define Package/profiletime/prerm
 #!/bin/sh
 [ -z "$$IPKG_INSTROOT" ] && [ "$${PKG_UPGRADE:-0}" != 1 ] || exit 0
-/usr/sbin/profiletimectl deactivate || exit 1
 [ -f /etc/config/firewall ] || exit 0
 
 # Load the committed config by filename, bypassing staged UCI deltas.

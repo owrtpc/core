@@ -30,6 +30,10 @@ assert.ok(core.includes('$(INSTALL_DATA) ./LICENSE $(1)/usr/share/licenses/profi
 const backendFiles = files('profiletime/files');
 assert.ok(backendFiles.includes('usr/libexec/rpcd/profiletime'));
 assert.ok(backendFiles.includes('etc/init.d/profiletime'));
+const prerm = core.match(/^define Package\/profiletime\/prerm$([\s\S]*?)^endef$/m)[1];
+assert.doesNotMatch(prerm, /profiletimectl\s+deactivate/);
+assert.match(prerm, /\/usr\/share\/profiletime\/firewall\.include/);
+assert.match(read('profiletime/files/etc/init.d/profiletime'), /stop_service\(\)\s*\{\s*\/usr\/sbin\/profiletimectl deactivate/);
 assert.ok(!backendFiles.some(f => f.includes('luci/') || f.includes('htdocs/')));
 const acl = JSON.parse(read('profiletime/files/usr/share/rpcd/acl.d/profiletime.json'));
 assert.deepEqual(Object.keys(acl), ['profiletime']);

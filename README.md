@@ -211,7 +211,7 @@ implemented M3 functionality, including HTTPS certificate pairing, remembered
 credentials, live profiles, quick actions and transactional profile creation,
 editing, deletion and ordering.
 
-For Core 0.5.6, update the iOS app to 0.6.6 or later. If an older app cannot
+For Core 0.5.6 and 0.5.7, update the iOS app to 0.6.6 or later. If an older app cannot
 connect, use the matching LuCI package to manage the router.
 
 **Languages in the iOS app**
