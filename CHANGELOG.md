@@ -6,6 +6,13 @@ project intends to follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.5.8] - 2026-12-30
+
+### Fixed
+
+- Bound each IPv4 and IPv6 neighbour lookup to two seconds so a stalled
+  query cannot prevent discovery from returning DHCP and profile data.
+
 ## [0.5.7] - 2026-12-17
 
 ### Fixed

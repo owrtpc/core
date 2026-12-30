@@ -265,6 +265,39 @@ if printf '%s\n' "$discovery" | grep -q no-known-mac; then
 fi
 profiletimectl devices | grep -q profiletime-discovery-test
 if [ "$mode" = headless ]; then
+	# One stalled neighbour dump must not hide the other family or DHCP.
+	probe=$(mktemp -d)
+	cat > "$probe/ip" <<'EOF'
+#!/bin/sh
+if [ "$1" = "$STALLED_FAMILY" ]; then
+	echo "$$" > "$PROBE_PID"
+	exec sleep 10
+fi
+case "$*" in
+	"-4 neigh show") echo '192.0.2.4 dev eth0 lladdr 02:00:00:00:00:04 REACHABLE' ;;
+	"-6 neigh show") echo '2001:db8::6 dev eth0 lladdr 02:00:00:00:00:06 STALE' ;;
+	*) exit 1 ;;
+esac
+EOF
+	chmod 0755 "$probe/ip"
+	for family in -4 -6; do
+		started=$(date +%s)
+		discovery=$(STALLED_FAMILY="$family" PROBE_PID="$probe/$family" PATH="$probe:$PATH" profiletimectl devices)
+		[ "$(( $(date +%s) - started ))" -lt 8 ]
+		[ -s "$probe/$family" ]
+		if kill -0 "$(cat "$probe/$family")" 2>/dev/null; then
+			echo "FAIL: stalled ip $family process survived discovery" >&2
+			exit 1
+		fi
+		[ "$(device_field 02:AA:BB:CC:DD:ED name)" = client-name ]
+		[ "$(device_field 02:AA:BB:CC:DD:EF mac)" = 02:AA:BB:CC:DD:EF ]
+		case "$family" in
+			-4) [ "$(device_field 02:00:00:00:00:06 'ip6addrs[0]')" = 2001:db8::6 ] ;;
+			-6) [ "$(device_field 02:00:00:00:00:04 'ipaddrs[0]')" = 192.0.2.4 ] ;;
+		esac
+	done
+	rm -rf "$probe"
+	echo 'PASS: stalled IPv4 or IPv6 lookup leaves DHCP, assignments and the other family available'
 	if apk info -e rpcd-mod-luci || ubus -S list luci-rpc | grep -qx luci-rpc; then
 		echo "FAIL: discovery required the legacy LuCI RPC module" >&2
 		exit 1

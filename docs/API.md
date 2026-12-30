@@ -31,6 +31,11 @@ those devices are offline. An administrator-configured DHCP name takes
 precedence over a DHCP client name. No UI, vendor configuration or LuCI
 RPC module is required.
 
+IPv4 and IPv6 neighbour queries each have a two-second limit. If a query
+stalls, discovery continues with the remaining sources. Devices known only
+through the missing entries may be absent until a later refresh. This does
+not change saved assignments or firewall rules.
+
 The response is a `devices` object keyed by canonical uppercase MAC address.
 Each entry contains its `mac` and the arrays `ipaddrs` and `ip6addrs`. A `name`
 is included when known. Clients display the MAC even with a name. IPv6
