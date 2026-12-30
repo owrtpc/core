@@ -141,4 +141,29 @@ try {
 } finally {
 	fs.rmSync(hostTest, { recursive: true, force: true });
 }
+// Simulate download failures without a network or a real firmware image.
+const fetchTest = fs.mkdtempSync(path.join(root, 'tmp', 'ci-fetch-test.'));
+try {
+	const digest = require('node:crypto').createHash('sha256').update('verified').digest('hex');
+	fs.writeFileSync(path.join(fetchTest, 'curl'), `#!/bin/sh
+while [ "$1" != -o ]; do shift; done
+case "$3" in
+	https://downloads.openwrt.org/*) printf partial > "$2"; exit 28 ;;
+	https://mirror.math.princeton.edu/pub/openwrt/*) printf '%s' "$BODY" > "$2" ;;
+	*) exit 1 ;;
+esac
+`, { mode: 0o755 });
+	for (const body of ['corrupt', 'verified']) {
+		const result = spawnSync('sh', [path.join(root, 'scripts/fetch-openwrt.sh'), 'sdk', digest], {
+			cwd: fetchTest, encoding: 'utf8',
+			env: { ...process.env, BODY: body, PATH: fetchTest + ':' + process.env.PATH }
+		});
+		const ok = body === 'verified';
+		assert.equal(result.status === 0, ok, result.stderr);
+		assert.deepEqual(fs.readdirSync(fetchTest).sort(), ok ? ['curl', 'sdk'] : ['curl']);
+	}
+	assert.equal(fs.readFileSync(path.join(fetchTest, 'sdk'), 'utf8'), 'verified');
+} finally {
+	fs.rmSync(fetchTest, { recursive: true, force: true });
+}
 console.log('ok - package boundaries, dependency declarations, ACLs, shell syntax and CI gate');

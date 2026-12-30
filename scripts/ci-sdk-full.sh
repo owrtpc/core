@@ -5,10 +5,8 @@ set -eu
 PROJECT_DIR=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
 SDK_NAME=openwrt-sdk-25.12.5-mediatek-filogic_gcc-14.3.0_musl.Linux-x86_64
 mkdir -p "$PROJECT_DIR/tmp/full-sdk"
-curl --fail --location --retry 3 -o "$PROJECT_DIR/tmp/full-sdk/$SDK_NAME.tar.zst" \
-	"https://downloads.openwrt.org/releases/25.12.5/targets/mediatek/filogic/$SDK_NAME.tar.zst"
-printf '%s  %s\n' ff4a38a397caa2cfe1c39e18f84ddede14878221b3593c3f2c4cfe24e3ec4c25 \
-	"$PROJECT_DIR/tmp/full-sdk/$SDK_NAME.tar.zst" | shasum -a 256 -c -
+sh "$PROJECT_DIR/scripts/fetch-openwrt.sh" "$PROJECT_DIR/tmp/full-sdk/$SDK_NAME.tar.zst" \
+	ff4a38a397caa2cfe1c39e18f84ddede14878221b3593c3f2c4cfe24e3ec4c25
 docker build --platform linux/amd64 -t owrtpc-ci-sdk:25.12.5 \
 	-f "$PROJECT_DIR/docker/sdk.Dockerfile" "$PROJECT_DIR/docker"
 docker run --rm --platform linux/amd64 -v "$PROJECT_DIR:/project:ro" \
